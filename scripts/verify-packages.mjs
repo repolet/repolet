@@ -35,5 +35,5 @@ for (const [path, pkg] of packageFiles) {
 const root = JSON.parse(await readFile('package.json', 'utf8'));
 if (!root.packageManager?.startsWith('pnpm@12.')) throw new Error('Root packageManager must pin pnpm 12.x');
 if (root.engines?.node !== '>=24.0.0') throw new Error('Root Node.js engine range must be >=24.0.0');
-if (packageFiles.length !== 10) throw new Error(`Expected 10 publishable packages, found ${packageFiles.length}`);
+if (packageFiles.length !== 11) throw new Error(`Expected 11 publishable packages, found ${packageFiles.length}`);
 console.log(`Verified ${packageFiles.length} publishable OctoForge packages.`);

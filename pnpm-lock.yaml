@@ -278,6 +278,8 @@ importers:
 
   packages/core: {}
 
+  packages/create-octoforge-app: {}
+
   packages/github:
     dependencies:
       '@octokit/auth-app':

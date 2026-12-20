@@ -9,6 +9,7 @@
     { "path": "packages/config" },
     { "path": "packages/testing" },
     { "path": "packages/cli" },
+    { "path": "packages/create-octoforge-app" },
     { "path": "plugins/auto-label" },
     { "path": "plugins/pr-title" },
     { "path": "examples/hello-world" }

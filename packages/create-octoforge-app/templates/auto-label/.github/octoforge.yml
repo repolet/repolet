@@ -1,0 +1,14 @@
+version: 1
+plugins:
+  auto-label:
+    enabled: true
+    rules:
+      - pattern: "bug"
+        labels:
+          - bug
+      - pattern: "enhancement"
+        labels:
+          - enhancement
+      - pattern: "documentation"
+        labels:
+          - documentation
