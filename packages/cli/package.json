@@ -1,6 +1,6 @@
 {
   "name": "@octoforge/cli",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Command-line tools for creating, running and diagnosing OctoForge applications",
   "license": "MIT",
   "type": "module",
@@ -29,5 +29,10 @@
     "access": "public"
   },
   "sideEffects": false,
-  "types": "./dist/index.d.ts"
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@octoforge/marketplace": "workspace:*",
+    "@octoforge/scheduler": "workspace:*",
+    "@octoforge/workflow": "workspace:*"
+  }
 }

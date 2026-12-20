@@ -6,7 +6,7 @@ import { initializeGitRepository } from "./helpers/init-git.js";
 import { chooseBlueprint, isInteractive, prompt } from "./helpers/user-interaction.js";
 import { printBlueprintList, printHelp } from "./helpers/write-help.js";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 interface Options {
   name?: string;

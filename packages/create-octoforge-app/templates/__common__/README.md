@@ -1,6 +1,6 @@
 # {{appName}}
 
-A GitHub App built with OctoForge 1.1.0 using the **{{blueprintName}}** blueprint.
+A GitHub App built with OctoForge 1.2.0 using the **{{blueprintName}}** blueprint.
 
 {{blueprintDescription}}
 

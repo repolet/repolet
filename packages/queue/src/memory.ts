@@ -131,6 +131,20 @@ export class InMemoryQueue implements DeliveryQueue {
     return true;
   }
 
+  async listDeliveries(options: { status?: "pending" | "processing" | "completed" | "dead"; limit: number }) {
+    if (!Number.isSafeInteger(options.limit) || options.limit < 1 || options.limit > 200) throw new TypeError("limit must be between 1 and 200");
+    return [...this.rows.entries()]
+      .filter(([, row]) => !options.status || row.status === options.status)
+      .sort((a, b) => Date.parse(b[1].envelope.receivedAt) - Date.parse(a[1].envelope.receivedAt))
+      .slice(0, options.limit)
+      .map(([deliveryId, row]) => ({ deliveryId, eventName: row.envelope.eventName, status: row.status, attempts: row.attempts, receivedAt: row.envelope.receivedAt, processedAt: row.terminalAt ? new Date(row.terminalAt).toISOString() : null, lastError: row.lastError ?? null }));
+  }
+
+  async getDelivery(deliveryId: string) {
+    const row = this.rows.get(deliveryId);
+    return row ? { deliveryId, eventName: row.envelope.eventName, status: row.status, attempts: row.attempts, receivedAt: row.envelope.receivedAt, processedAt: row.terminalAt ? new Date(row.terminalAt).toISOString() : null, lastError: row.lastError ?? null } : null;
+  }
+
   get size(): number { return this.rows.size; }
   getStatus(deliveryId: string): string | undefined { return this.rows.get(deliveryId)?.status; }
 

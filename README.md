@@ -4,7 +4,7 @@
 
 It provides a small application runtime, GitHub App authentication through Octokit, signed webhook ingress, PostgreSQL-backed delivery processing, a Node.js HTTP adapter, configuration loading, a CLI, testing helpers, and first-party automation plugins.
 
-> **Release:** `1.1.0` source candidate. This minor release adds base-event routing, event filters and a Conventional Commit PR-title Check Run plugin. Before publishing or deploying this repository, generate and commit `pnpm-lock.yaml`, run the full CI workflow on Node.js 24 and 26, and complete the deployment/security checklist. This execution environment cannot reach the npm registry, so a real dependency installation and lockfile resolution could not be performed here.
+> **Release:** `1.2.0` source candidate. This release adds a signed plugin-registry verifier, UTC scheduling with PostgreSQL leases, a typed workflow engine, a protected delivery replay dashboard and validation commands in the CLI. Before publishing or deploying this repository, generate and commit `pnpm-lock.yaml`, run the full CI workflow on Node.js 24 and 26, and complete the deployment/security checklist. This execution environment cannot reach the npm registry, so a real dependency installation and lockfile resolution could not be performed here.
 
 ## Guarantees and non-guarantees
 
@@ -112,7 +112,7 @@ import type { InstallationOctokit } from "@octoforge/github";
 export const welcomePlugin = definePlugin<InstallationOctokit>({
   manifest: {
     name: "welcome",
-    version: "1.1.0",
+    version: "1.2.0",
     events: ["issues.opened"],
     permissions: { issues: "write" },
   },
@@ -164,8 +164,12 @@ A plugin may register handlers only for events declared in its manifest. A plugi
 | `@octoforge/cli` | Project scaffolding, local dev/start, diagnostics and manifest template |
 | `@octoforge/plugin-auto-label` | First-party literal-match issue and pull-request label automation |
 | `@octoforge/plugin-pr-title` | Conventional Commit PR title validation via GitHub Check Runs |
+| `@octoforge/marketplace` | Ed25519-signed registry verification, metadata validation and publisher/permission trust policy |
+| `@octoforge/scheduler` | UTC cron scheduling with in-memory or distributed PostgreSQL leases |
+| `@octoforge/workflow` | Typed sequential workflows, action adapters, conditions, timeouts and retry policies |
+| `@octoforge/dashboard` | Authenticated delivery inspection and dead-letter replay interface |
 
-Each publishable package is independently versioned at `1.1.0` in this release candidate. The example app is private and is not published.
+Each publishable package is independently versioned at `1.2.0` in this release candidate. The example app is private and is not published.
 
 ### PR title validation plugin
 
@@ -237,10 +241,10 @@ pnpm verify:packages
 ## Known boundaries
 
 - Node.js ESM is the supported runtime; CommonJS is not exported.
-- PostgreSQL is the supported durable queue adapter; Redis, SQLite, hosted queue services and dashboard/control-plane are not included.
+- PostgreSQL is the supported durable queue and distributed scheduler adapter; Redis, SQLite and hosted queue services are not included. The replay dashboard is an embedded operational UI, not a full hosted control plane.
 - In-memory queue is single-process and volatile.
 - Processing is at-least-once; GitHub side effects are not exactly-once.
-- Plugins are trusted in-process code. There is no sandbox or marketplace isolation.
+- Plugins are trusted in-process code. Marketplace signatures verify catalog integrity, but the SDK does not install or sandbox plugin archives.
 - The CLI creates a project but does not create, register, install or configure a GitHub App automatically.
 - Repository configuration is loaded by the app; plugin-specific schema and policy remain the plugin author's responsibility.
 - This repository snapshot was assembled without registry connectivity. Dependency resolution, full compilation, full Vitest execution, PostgreSQL integration tests and security review must complete in CI/staging before production sign-off.
@@ -254,3 +258,14 @@ Read [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md) before 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## v1.2.0 platform capabilities
+
+- **Plugin marketplace:** verify Ed25519-signed registry payloads; enforce publisher, permission and host policies. The SDK deliberately does not execute downloaded plugin archives.
+- **Scheduled automation:** five-field UTC cron schedules, with in-memory and PostgreSQL lease stores. Multiple scheduler replicas coordinate through `FOR UPDATE SKIP LOCKED`.
+- **Workflow engine:** typed action adapters, ordered steps, conditions, timeouts, bounded retries and execution-store abstraction.
+- **Replay dashboard:** authenticated HTML/JSON delivery inspection and dead-letter replay; raw webhook payloads are never exposed.
+- **Developer tooling:** `plugin validate`, `workflow validate`, `schedule next` and `marketplace verify` CLI commands.
+
+See [marketplace](docs/marketplace.md), [scheduling](docs/scheduling.md), [workflows](docs/workflows.md), [replay dashboard](docs/replay-dashboard.md) and [migration to 1.2](docs/migration-v1.2.md).

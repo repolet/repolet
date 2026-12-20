@@ -11,7 +11,7 @@ import type { InstallationOctokit } from "@octoforge/github";
 export const plugin = definePlugin<InstallationOctokit>({
   manifest: {
     name: "welcome",
-    version: "1.1.0",
+    version: "1.2.0",
     events: ["issues.opened"],
     permissions: { issues: "write" },
   },

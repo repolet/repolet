@@ -1,17 +1,53 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/core" },
-    { "path": "packages/github" },
-    { "path": "packages/webhooks" },
-    { "path": "packages/queue" },
-    { "path": "packages/adapter-node" },
-    { "path": "packages/config" },
-    { "path": "packages/testing" },
-    { "path": "packages/cli" },
-    { "path": "packages/create-octoforge-app" },
-    { "path": "plugins/auto-label" },
-    { "path": "plugins/pr-title" },
-    { "path": "examples/hello-world" }
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/github"
+    },
+    {
+      "path": "packages/webhooks"
+    },
+    {
+      "path": "packages/queue"
+    },
+    {
+      "path": "packages/adapter-node"
+    },
+    {
+      "path": "packages/config"
+    },
+    {
+      "path": "packages/testing"
+    },
+    {
+      "path": "packages/cli"
+    },
+    {
+      "path": "packages/create-octoforge-app"
+    },
+    {
+      "path": "plugins/auto-label"
+    },
+    {
+      "path": "plugins/pr-title"
+    },
+    {
+      "path": "packages/marketplace"
+    },
+    {
+      "path": "packages/scheduler"
+    },
+    {
+      "path": "packages/workflow"
+    },
+    {
+      "path": "packages/dashboard"
+    },
+    {
+      "path": "examples/hello-world"
+    }
   ]
 }

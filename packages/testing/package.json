@@ -1,6 +1,6 @@
 {
   "name": "@octoforge/testing",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Testing helpers for OctoForge plugin and event handlers",
   "license": "MIT",
   "type": "module",

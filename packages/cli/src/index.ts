@@ -4,11 +4,14 @@ import { spawn } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { validateMarketplacePlugin, verifyRegistryEnvelope } from "@octoforge/marketplace";
+import { nextCronTime, parseCron } from "@octoforge/scheduler";
+import { validateWorkflowDefinition } from "@octoforge/workflow";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 function printHelp(): void {
-  process.stdout.write(`\nOctoForge CLI v${VERSION}\n\nUsage:\n  octoforge create <name>   Create a GitHub App automation project\n  octoforge dev             Run the project in development mode\n  octoforge start           Run the built application\n  octoforge doctor          Check local prerequisites and credentials\n  octoforge manifest        Write a GitHub App manifest template\n  octoforge --version       Print the CLI version\n  octoforge --help          Show this help\n\n`);
+  process.stdout.write(`\nOctoForge CLI v${VERSION}\n\nUsage:\n  octoforge create <name>   Create a GitHub App automation project\n  octoforge dev             Run the project in development mode\n  octoforge start           Run the built application\n  octoforge doctor          Check local prerequisites and credentials\n  octoforge manifest        Write a GitHub App manifest template\n  octoforge plugin validate <file>      Validate a marketplace plugin entry\n  octoforge workflow validate <file>    Validate a workflow definition\n  octoforge schedule next <cron> [ISO]  Calculate the next UTC schedule time\n  octoforge marketplace verify <file> --public-key <pem>  Verify a signed registry\n  octoforge --version       Print the CLI version\n  octoforge --help          Show this help\n\n`);
 }
 
 function isErrno(error: unknown, code: string): boolean {
@@ -38,11 +41,11 @@ async function createProject(name: string): Promise<void> {
         typecheck: "tsc -b --pretty"
       },
       dependencies: {
-        "@octoforge/adapter-node": "^1.1.0",
-        "@octoforge/core": "^1.1.0",
-        "@octoforge/github": "^1.1.0",
-        "@octoforge/queue": "^1.1.0",
-        "@octoforge/webhooks": "^1.1.0"
+        "@octoforge/adapter-node": "^1.2.0",
+        "@octoforge/core": "^1.2.0",
+        "@octoforge/github": "^1.2.0",
+        "@octoforge/queue": "^1.2.0",
+        "@octoforge/webhooks": "^1.2.0"
       },
       devDependencies: { "@types/node": "^26.6.12", tsx: "^4.20.6", typescript: "^7.1.2" }
     }, null, 2) + "\n",
@@ -132,7 +135,7 @@ try {
   logger.info("OctoForge app stopped");
 }
 `,
-    "README.md": `# ${name}\n\nA GitHub App built with OctoForge 1.1.0.\n\n## Requirements\n\n- Node.js 24 or newer\n- PostgreSQL 14 or newer\n- A GitHub App ID, private key and webhook secret\n\n## Run locally\n\n1. Create and install a GitHub App. Subscribe to Issues and grant Issues: write plus Metadata: read.\n2. Copy .env.example to .env and set all values.\n3. Place your GitHub App private key at the configured path.\n4. Start PostgreSQL (see the OctoForge repository's docker-compose.yml).\n5. Run npm install, npm run dev.\n6. Expose the local port through an HTTPS tunnel and set the App webhook URL to /webhooks/github.\n\nThis starter always uses PostgreSQL; it does not silently fall back to an in-memory queue. Webhook processing is at-least-once, so make handlers idempotent.\n`,
+    "README.md": `# ${name}\n\nA GitHub App built with OctoForge 1.2.0.\n\n## Requirements\n\n- Node.js 24 or newer\n- PostgreSQL 14 or newer\n- A GitHub App ID, private key and webhook secret\n\n## Run locally\n\n1. Create and install a GitHub App. Subscribe to Issues and grant Issues: write plus Metadata: read.\n2. Copy .env.example to .env and set all values.\n3. Place your GitHub App private key at the configured path.\n4. Start PostgreSQL (see the OctoForge repository's docker-compose.yml).\n5. Run npm install, npm run dev.\n6. Expose the local port through an HTTPS tunnel and set the App webhook URL to /webhooks/github.\n\nThis starter always uses PostgreSQL; it does not silently fall back to an in-memory queue. Webhook processing is at-least-once, so make handlers idempotent.\n`,
     "SECURITY.md": "# Security\n\nNever commit .env files, GitHub App private keys or webhook secrets. Use HTTPS ingress, least-privilege App permissions, database backups and a secret manager in production. Plugins run in-process with the App's privileges; load trusted code only. See the OctoForge security documentation.\n"
   };
 
@@ -215,6 +218,24 @@ async function runDev(): Promise<void> {
   });
 }
 
+async function validatePluginFile(path: string): Promise<void> {
+  const parsed = JSON.parse(await readFile(resolve(process.cwd(), path), "utf8")) as unknown;
+  const plugin = validateMarketplacePlugin(parsed);
+  process.stdout.write(`Valid plugin: ${plugin.name}@${plugin.version} (${plugin.publisher.id})\n`);
+}
+
+async function validateWorkflowFile(path: string): Promise<void> {
+  const parsed = JSON.parse(await readFile(resolve(process.cwd(), path), "utf8")) as Parameters<typeof validateWorkflowDefinition>[0];
+  validateWorkflowDefinition(parsed);
+  process.stdout.write(`Valid workflow: ${parsed.id}@${parsed.version} (${parsed.steps.length} steps)\n`);
+}
+
+async function verifyMarketplaceFile(path: string, keyPath: string): Promise<void> {
+  const [raw,key] = await Promise.all([readFile(resolve(process.cwd(),path),"utf8"),readFile(resolve(process.cwd(),keyPath),"utf8")]);
+  const verified = verifyRegistryEnvelope(JSON.parse(raw) as unknown,key);
+  process.stdout.write(`Verified registry key ${verified.keyId}: ${verified.payload.plugins.length} plugins, SHA-256 ${verified.payloadSha256}\n`);
+}
+
 async function main(): Promise<void> {
   try { process.loadEnvFile(".env"); }
   catch (error) { if (!isErrno(error, "ENOENT")) throw error; }
@@ -225,6 +246,10 @@ async function main(): Promise<void> {
     case "create": if (!args[0]) throw new Error("Usage: octoforge create <name>"); await createProject(args[0]); return;
     case "doctor": await doctor(); return;
     case "manifest": await writeManifest(); return;
+    case "plugin": if (args[0] !== "validate" || !args[1]) throw new Error("Usage: octoforge plugin validate <manifest.json>"); await validatePluginFile(args[1]); return;
+    case "workflow": if (args[0] !== "validate" || !args[1]) throw new Error("Usage: octoforge workflow validate <workflow.json>"); await validateWorkflowFile(args[1]); return;
+    case "schedule": { if (args[0] !== "next" || !args[1]) throw new Error('Usage: octoforge schedule next "<cron>" [after-ISO]'); parseCron(args[1]); const after = args[2] ? new Date(args[2]) : new Date(); if (!Number.isFinite(after.getTime())) throw new Error("Invalid reference timestamp"); process.stdout.write(`${nextCronTime(args[1], after).toISOString()}\n`); return; }
+    case "marketplace": { if (args[0] !== "verify" || !args[1] || args[2] !== "--public-key" || !args[3]) throw new Error("Usage: octoforge marketplace verify <registry-envelope.json> --public-key <public-key.pem>"); await verifyMarketplaceFile(args[1], args[3]); return; }
     case "dev": await runDev(); return;
     case "start": await import(pathToFileURL(resolve(process.cwd(), "dist/index.js")).href); return;
     default: throw new Error(`Unknown command: ${command}. Run octoforge --help.`);

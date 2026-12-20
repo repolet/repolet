@@ -5,7 +5,7 @@ Validates pull request titles using a constrained Conventional Commit format and
 ## Install
 
 ```bash
-pnpm add @octoforge/plugin-pr-title@^1.1.0
+pnpm add @octoforge/plugin-pr-title@^1.2.0
 ```
 
 ## Use

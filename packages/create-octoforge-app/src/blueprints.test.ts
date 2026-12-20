@@ -45,8 +45,8 @@ describe("renderProjectFiles", () => {
         dependencies: Record<string, string>;
       };
       expect(pkg.name).toBe("my-app");
-      expect(pkg.dependencies["@octoforge/core"]).toBe("^1.1.0");
-      expect(pkg.dependencies["@octoforge/webhooks"]).toBe("^1.1.0");
+      expect(pkg.dependencies["@octoforge/core"]).toBe("^1.2.0");
+      expect(pkg.dependencies["@octoforge/webhooks"]).toBe("^1.2.0");
     }
   });
 

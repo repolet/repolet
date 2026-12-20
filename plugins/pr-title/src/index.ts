@@ -110,7 +110,7 @@ export function createPrTitlePlugin(options: PrTitlePluginOptions = {}): PluginD
   return definePlugin<InstallationOctokit>({
     manifest: {
       name: "pr-title",
-      version: "1.1.0",
+      version: "1.2.0",
       events: ["pull_request.opened", "pull_request.edited", "pull_request.reopened"],
       permissions: { checks: "write" }
     },

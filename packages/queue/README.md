@@ -24,3 +24,8 @@ PostgreSQL claim uses `FOR UPDATE SKIP LOCKED`, expiring leases and guarded ackn
 **Delivery guarantee:** at-least-once. A process may perform an external side effect and crash before acknowledgement; handlers must be idempotent. The queue cannot make a GitHub REST side effect exactly-once.
 
 Node.js 24+. PostgreSQL 14+ for durable deployments. ESM only.
+
+
+## Distributed processing and inspection
+
+The PostgreSQL adapter uses atomic `FOR UPDATE SKIP LOCKED` claims and lease ownership checks, so multiple worker processes can share a queue. Run migrations before opening webhook ingress, use bounded concurrency and tune lease duration above normal processing latency. Queue processing is at-least-once; downstream handlers must be idempotent. The queue exposes metadata-only `listDeliveries` and `getDelivery` methods for the replay dashboard; raw event payloads are intentionally not part of these inspection views.

@@ -63,7 +63,7 @@ function createOctokit(credentials: GitHubAppCredentials, installationId?: numbe
       ...(installationId !== undefined ? { installationId } : {})
     },
     ...(credentials.baseUrl ? { baseUrl: credentials.baseUrl } : {}),
-    userAgent: credentials.userAgent ?? "OctoForge/1.1.0"
+    userAgent: credentials.userAgent ?? "OctoForge/1.2.0"
   });
 }
 

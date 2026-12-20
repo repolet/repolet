@@ -1,41 +1,26 @@
 # Changelog
 
-All notable changes to OctoForge are documented here.
-
-## 1.1.0 — 2026-12-21
+## 1.2.0 - 2026-12-21
 
 ### Added
-- Base-event subscriptions: `app.on("issues", handler)` now receives action-specific issues events.
-- Event handler filters for exact GitHub actions, case-insensitive repository allow-lists and async application predicates.
-- Plugin manifest scope validation permits narrow handlers under a declared base event while preventing broader undeclared subscriptions.
-- New `@octoforge/plugin-pr-title` package validates Conventional Commit-style PR titles and publishes GitHub Check Runs.
-- Added `pull_request.edited` to the typed event payload map.
-- Added routing/filter tests, PR-title validation and plugin Check Run tests, plus event-routing documentation.
-- Corrected CI/release pnpm bootstrap to the supported `pnpm/setup@v1` action for pnpm 12 and explicit Node.js runtime selection.
+- Signed Ed25519 plugin registry verification, publisher allow-lists, permission policy and integrity metadata via `@octoforge/marketplace`.
+- UTC five-field cron scheduler with in-memory and PostgreSQL lease stores via `@octoforge/scheduler`.
+- Typed sequential workflow engine with action adapters, conditions, step timeouts, retries and in-process execution deduplication via `@octoforge/workflow`.
+- Authenticated webhook delivery inspection and dead-letter replay HTML/API via `@octoforge/dashboard`.
+- PostgreSQL and in-memory delivery inspection methods.
+- CLI commands to validate plugin/workflow definitions, calculate schedule occurrences and verify signed marketplace registries.
+- Cron calendar matching treats stepped day fields as restricted and calculates next occurrences from a single parsed expression.
+- Scheduler polling backs off after store or enqueue failures to avoid tight error loops.
 
 ### Changed
-- All public packages and the example app are versioned at 1.1.0.
-- CLI scaffolds now depend on the 1.1.x framework packages.
-- Example app enables both auto-label and PR-title plugins; ensure its GitHub App has `Issues: write`, `Pull requests: write` and `Checks: write` permissions.
+- All published packages are versioned 1.2.0.
+- Package verification now checks the expanded workspace.
 
 ### Compatibility
-- Existing `app.on(event, handler)` calls and plugin manifests remain compatible.
-- New filters are opt-in. Action-specific subscriptions retain their previous matching behavior.
+- Existing `Application`, webhook receiver and delivery queue APIs remain compatible. New package exports are additive.
 
-### Release qualification
-- This archive is a v1.1.0 source candidate. The authoring environment does not have pnpm or registry connectivity, so a real lockfile and dependency-integrated test/build run could not be performed here. Complete the release gates in `RELEASE_READINESS.md` before npm publication or production promotion.
-
-## 1.0.0 — 2026-12-21
-
-### Added
-- Typed plugin runtime and event context with explicit GitHub permission declarations.
-- GitHub App authentication and bounded installation-client cache through Octokit.
-- HMAC-SHA256 webhook verification and bounded native HTTP ingress.
-- PostgreSQL queue migrations, leases, retries, dead-letter recovery and bounded terminal-record pruning.
-- In-memory development queue, worker pool, retry jitter and lease heartbeats.
-- Versioned YAML configuration, CLI scaffolding/diagnostics and testing helpers.
-- Auto-label plugin, example app, CI/release workflows, operational/security documentation.
-
-### Changed
-- Runtime baseline is Node.js 24+ with Node.js 24/26 CI targets.
-- CI and release workflows require a committed pnpm lockfile and frozen installs.
+### Limitations
+- Cron schedules use UTC only; named time zones and DST policies are not included.
+- The plugin marketplace verifies signed catalogs but intentionally does not download or execute untrusted plugin archives.
+- Workflow execution deduplication is in-memory by default; multi-instance deployments must provide a durable `WorkflowExecutionStore`.
+- Dashboard authentication and authorization are supplied by the host application/proxy; do not expose it directly to the public Internet.

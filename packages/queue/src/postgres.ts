@@ -170,6 +170,20 @@ export class PostgresQueue implements DeliveryQueue {
     return result.rowCount === 1;
   }
 
+  async listDeliveries(options: { status?: "pending" | "processing" | "completed" | "dead"; limit: number }): Promise<Array<{ deliveryId:string; eventName:string; status:"pending"|"processing"|"completed"|"dead"; attempts:number; receivedAt:string; processedAt?:string|null; lastError?:string|null }>> {
+    if (!Number.isSafeInteger(options.limit) || options.limit < 1 || options.limit > 200) throw new TypeError("limit must be between 1 and 200");
+    const result = await this.pool.query<{delivery_id:string;event_name:string;status:"pending"|"processing"|"completed"|"dead";attempts:number;received_at:Date;processed_at:Date|null;last_error:string|null}>(
+      `SELECT delivery_id,event_name,status,attempts,received_at,processed_at,last_error FROM octoforge_deliveries
+       WHERE ($1::text IS NULL OR status=$1) ORDER BY received_at DESC,delivery_id DESC LIMIT $2`, [options.status ?? null, options.limit]);
+    return result.rows.map((row)=>({deliveryId:row.delivery_id,eventName:row.event_name,status:row.status,attempts:Number(row.attempts),receivedAt:new Date(row.received_at).toISOString(),processedAt:row.processed_at?new Date(row.processed_at).toISOString():null,lastError:row.last_error}));
+  }
+
+  async getDelivery(deliveryId: string): Promise<{ deliveryId:string; eventName:string; status:"pending"|"processing"|"completed"|"dead"; attempts:number; receivedAt:string; processedAt?:string|null; lastError?:string|null } | null> {
+    const result = await this.pool.query<{delivery_id:string;event_name:string;status:"pending"|"processing"|"completed"|"dead";attempts:number;received_at:Date;processed_at:Date|null;last_error:string|null}>(
+      `SELECT delivery_id,event_name,status,attempts,received_at,processed_at,last_error FROM octoforge_deliveries WHERE delivery_id=$1`, [deliveryId]);
+    const row=result.rows[0]; return row?{deliveryId:row.delivery_id,eventName:row.event_name,status:row.status,attempts:Number(row.attempts),receivedAt:new Date(row.received_at).toISOString(),processedAt:row.processed_at?new Date(row.processed_at).toISOString():null,lastError:row.last_error}:null;
+  }
+
   async getStats(): Promise<Record<"pending" | "processing" | "completed" | "dead", number>> {
     const result = await this.pool.query<{ status: "pending" | "processing" | "completed" | "dead"; count: string }>(
       `SELECT status, COUNT(*)::text AS count FROM octoforge_deliveries GROUP BY status`

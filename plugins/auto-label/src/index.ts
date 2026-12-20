@@ -27,7 +27,7 @@ export function matchingLabels(title: string, rules: LabelRule[] = []): string[]
 export const autoLabelPlugin: PluginDefinition<InstallationOctokit> = definePlugin<InstallationOctokit>({
   manifest: {
     name: "auto-label",
-    version: "1.1.0",
+    version: "1.2.0",
     events: ["issues.opened", "pull_request.opened"],
     permissions: { issues: "write", pull_requests: "write" }
   },

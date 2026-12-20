@@ -265,7 +265,17 @@ importers:
         specifier: ^26.6.12
         version: 26.6.12
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@octoforge/marketplace':
+        specifier: workspace:*
+        version: link:../marketplace
+      '@octoforge/scheduler':
+        specifier: workspace:*
+        version: link:../scheduler
+      '@octoforge/workflow':
+        specifier: workspace:*
+        version: link:../workflow
 
   packages/config:
     dependencies:
@@ -280,6 +290,12 @@ importers:
 
   packages/create-octoforge-app: {}
 
+  packages/dashboard:
+    dependencies:
+      '@octoforge/queue':
+        specifier: workspace:*
+        version: link:../queue
+
   packages/github:
     dependencies:
       '@octokit/auth-app':
@@ -288,6 +304,8 @@ importers:
       '@octokit/rest':
         specifier: ^22.0.1
         version: 22.0.1
+
+  packages/marketplace: {}
 
   packages/queue:
     dependencies:
@@ -304,6 +322,22 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  packages/scheduler:
+    dependencies:
+      '@octoforge/core':
+        specifier: workspace:*
+        version: link:../core
+      '@octoforge/queue':
+        specifier: workspace:*
+        version: link:../queue
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
   packages/testing:
     dependencies:
       '@octoforge/core':
@@ -311,6 +345,12 @@ importers:
         version: link:../core
 
   packages/webhooks:
+    dependencies:
+      '@octoforge/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/workflow:
     dependencies:
       '@octoforge/core':
         specifier: workspace:*

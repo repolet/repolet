@@ -17,12 +17,12 @@ export interface Blueprint {
 }
 
 const BASE_DEPENDENCIES: Record<string, string> = {
-  "@octoforge/adapter-node": "^1.1.0",
-  "@octoforge/config": "^1.1.0",
-  "@octoforge/core": "^1.1.0",
-  "@octoforge/github": "^1.1.0",
-  "@octoforge/queue": "^1.1.0",
-  "@octoforge/webhooks": "^1.1.0"
+  "@octoforge/adapter-node": "^1.2.0",
+  "@octoforge/config": "^1.2.0",
+  "@octoforge/core": "^1.2.0",
+  "@octoforge/github": "^1.2.0",
+  "@octoforge/queue": "^1.2.0",
+  "@octoforge/webhooks": "^1.2.0"
 };
 
 const DEV_DEPENDENCIES: Record<string, string> = {
@@ -68,8 +68,8 @@ export const BLUEPRINTS: readonly Blueprint[] = [
     name: "Hello World",
     description: "The full getting-started app: auto-labels issues and pull requests, validates PR titles and posts a welcome comment.",
     dependencies: {
-      "@octoforge/plugin-auto-label": "^1.1.0",
-      "@octoforge/plugin-pr-title": "^1.1.0"
+      "@octoforge/plugin-auto-label": "^1.2.0",
+      "@octoforge/plugin-pr-title": "^1.2.0"
     },
     pluginImports: `import { autoLabelPlugin } from "@octoforge/plugin-auto-label";
 import { prTitlePlugin } from "@octoforge/plugin-pr-title";`,
@@ -83,7 +83,7 @@ await app.register(prTitlePlugin);`,
     name: "Auto Label",
     description: "Labels new issues and pull requests from configurable title rules in .github/octoforge.yml.",
     dependencies: {
-      "@octoforge/plugin-auto-label": "^1.1.0"
+      "@octoforge/plugin-auto-label": "^1.2.0"
     },
     pluginImports: `import { autoLabelPlugin } from "@octoforge/plugin-auto-label";`,
     registrations: "await app.register(autoLabelPlugin);",
@@ -95,7 +95,7 @@ await app.register(prTitlePlugin);`,
     name: "PR Title",
     description: "Validates pull request titles against Conventional Commits and reports a GitHub Check Run.",
     dependencies: {
-      "@octoforge/plugin-pr-title": "^1.1.0"
+      "@octoforge/plugin-pr-title": "^1.2.0"
     },
     pluginImports: `import { prTitlePlugin } from "@octoforge/plugin-pr-title";`,
     registrations: "await app.register(prTitlePlugin);",
