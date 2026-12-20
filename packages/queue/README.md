@@ -1,3 +1,26 @@
 # @octoforge/queue
 
-Provides an in-memory development queue, a PostgreSQL durable queue and an at-least-once worker with lease heartbeats. Call `PostgresQueue.migrate()` before production use. The queue deduplicates `X-GitHub-Delivery` IDs and supports retry/dead-letter recovery. Handlers must be idempotent because external side effects cannot be committed atomically with queue acknowledgement.
+Delivery queue contracts, a volatile in-memory adapter, a PostgreSQL adapter and a retrying worker pool.
+
+```ts
+import { createPostgresQueue, createWorker } from "@octoforge/queue";
+
+const queue = createPostgresQueue(process.env.DATABASE_URL!);
+await queue.migrate();
+
+const worker = createWorker({
+  queue,
+  receive: (envelope) => app.receive(envelope),
+  concurrency: 4,
+  maxAttempts: 8
+});
+await worker.run(abortController.signal);
+```
+
+PostgreSQL claim uses `FOR UPDATE SKIP LOCKED`, expiring leases and guarded acknowledgement/retry transitions. The worker passes its maximum-attempt budget to claim; a job whose final lease expires after a process crash is dead-lettered instead of being executed indefinitely. Migrations are shipped in `sql/` and are applied transactionally by `migrate()`. `requeueDead()` supports operator-approved recovery; `pruneTerminalDeliveries()` deletes old completed/dead records in bounded batches.
+
+`InMemoryQueue` is volatile and single-process. It is intended for unit tests/local development only. Use PostgreSQL for production and multiple workers.
+
+**Delivery guarantee:** at-least-once. A process may perform an external side effect and crash before acknowledgement; handlers must be idempotent. The queue cannot make a GitHub REST side effect exactly-once.
+
+Node.js 24+. PostgreSQL 14+ for durable deployments. ESM only.

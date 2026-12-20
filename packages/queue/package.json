@@ -1,11 +1,11 @@
 {
   "name": "@octoforge/queue",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "In-memory and PostgreSQL-backed webhook delivery queues and workers",
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=24.0.0"
   },
   "files": [
     "dist",
@@ -15,19 +15,23 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "dependencies": {
     "@octoforge/core": "workspace:*",
-    "pg": "^8.16.3",
-    "@types/pg": "^8.15.6"
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
   },
   "scripts": {
     "build": "tsc -b",
     "clean": "tsc -b --clean"
   },
-  "peerDependencies": {
-    "@types/node": ">=22"
-  }
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "types": "./dist/index.d.ts"
 }

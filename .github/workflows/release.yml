@@ -3,30 +3,53 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
-  id-token: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      OCTOFORGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/octoforge_test
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: octoforge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d octoforge_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/setup@v2
         with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
+          version: 12.30.1
+          runtime: node@26
+          cache: true
+          install: false
+      - name: Require committed lockfile
+        run: test -f pnpm-lock.yaml || (echo 'pnpm-lock.yaml is required before publishing.' && exit 1)
       - run: pnpm install --frozen-lockfile
-        if: hashFiles('pnpm-lock.yaml') != ''
-      - run: pnpm install --no-frozen-lockfile
-        if: hashFiles('pnpm-lock.yaml') == ''
-      - run: pnpm build
-      - run: pnpm test
+      - run: pnpm verify
+      - name: Build production example container
+        run: docker build -f examples/hello-world/Dockerfile -t octoforge-example:release .
+      - name: Configure npm registry authentication
+        run: printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
       - name: Create release pull request or publish
         uses: changesets/action@v1
         with:
@@ -35,3 +58,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

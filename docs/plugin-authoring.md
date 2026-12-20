@@ -1,78 +1,54 @@
 # Plugin authoring
 
-## Define a plugin
+## Plugin contract
+
+A plugin is a trusted in-process module exposing a manifest and `setup()` function.
 
 ```ts
 import { definePlugin } from "@octoforge/core";
 import type { InstallationOctokit } from "@octoforge/github";
 
-export const thanksPlugin = definePlugin<InstallationOctokit>({
+export const plugin = definePlugin<InstallationOctokit>({
   manifest: {
-    name: "thanks",
+    name: "welcome",
     version: "1.0.0",
     events: ["issues.opened"],
     permissions: { issues: "write" }
   },
   setup(app) {
-    app.on("issues.opened", async ({ payload, octokit, log }) => {
-      await octokit.rest.issues.createComment({
-        owner: payload.repository.owner.login,
-        repo: payload.repository.name,
-        issue_number: payload.issue.number,
-        body: "Thanks for the report!"
+    app.on("issues.opened", async (context) => {
+      if (!context.octokit) throw new Error("Missing installation context");
+      await context.octokit.rest.issues.createComment({
+        owner: context.payload.repository.owner.login,
+        repo: context.payload.repository.name,
+        issue_number: context.payload.issue.number,
+        body: "Welcome!"
       });
-      log.info("Posted acknowledgement", { issue: payload.issue.number });
     });
   }
 });
 ```
 
-Register it during bootstrap:
+## Manifest rules
 
-```ts
-await app.register(thanksPlugin);
-```
-
-## Event handlers
-
-Known event names have mapped payload types. For an event not yet included in the built-in map, the event name can still be registered; its payload is generic and should be narrowed with a runtime schema/guard before use.
-
-Handlers are awaited. An uncaught handler error causes the delivery to be retried by the worker. For one delivery with multiple handlers, handlers run sequentially; a later handler failure may cause earlier handlers to be run again on retry. Design every handler to be safe under repeat execution.
+- `name` is unique within one application and uses letters, digits, dots, underscores or hyphens.
+- `events` must contain at least one valid event name.
+- A plugin may register handlers only for events declared in its manifest.
+- `permissions` declares the minimum permission needed by the plugin. The application owner must grant it in GitHub App settings.
+- Add optional plugin settings under `config.plugins[pluginName]`; validate the shape and values in the plugin.
 
 ## Middleware
 
-```ts
-app.use(async (context, next) => {
-  context.log.debug("Handling event", { event: context.eventName });
-  await next();
-});
-```
+`app.use()` called during plugin setup is scoped to that plugin's declared events. Middleware registered by the host application is global. Middleware should call `await next()` exactly once to continue. Not calling `next()` intentionally short-circuits dispatch.
 
-Call `next()` exactly once. Middleware can add logging, metrics and policy checks. Keep shared mutable state out of middleware unless it is explicitly concurrency-safe.
+## Reliability requirements
 
-## Configuration
+Handlers can be called more than once for the same GitHub delivery after process crashes or lease expiry. Make writes idempotent. Consider checking whether a label/comment/check already exists before creating it. Do not assume delivery order across workers.
 
-Repository configuration uses `.github/octoforge.yml`:
+## Security requirements
 
-```yaml
-version: 1
-plugins:
-  auto-label:
-    enabled: true
-    rules:
-      - pattern: "bug"
-        labels: [bug, needs-triage]
-```
+Plugins execute with the same OS privileges, environment variables, filesystem access and GitHub API clients as the host. Do not load arbitrary packages or user-supplied code at runtime. Validate repository configuration, avoid shell interpolation and path traversal, and do not log webhook payloads or secrets.
 
-Load and validate the file with `loadConfig()`. Pass the resulting config to `new Application({ config })`. Plugin-specific schema validation should be performed by each plugin; the base config loader validates the top-level version, plugin names and `enabled` option. The auto-label plugin treats `pattern` as a literal, case-insensitive title fragment, not a regular expression, so repository configuration cannot supply executable regex patterns.
+## Testing
 
-## Idempotency guidance
-
-Examples:
-
-- Before adding a label, read current labels and add only missing labels.
-- Before creating a comment, use a deterministic marker in the comment body and search recent comments for it.
-- Before creating a check run, update an existing check run associated with the same commit where appropriate.
-- Use `X-GitHub-Delivery` as a correlation key, not as proof that a remote side effect happened exactly once.
-
-Never assume that a queue acknowledgement and a GitHub API write are atomic.
+Use `@octoforge/testing` to create a test application, generate a webhook envelope and provide a recording Octokit mock. Also test permission declarations and malformed repository config. Add integration tests against a disposable GitHub App and staging repository before release.

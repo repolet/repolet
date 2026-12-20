@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible defect in OctoForge.
+labels: [bug]
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Affected package and version
+      placeholder: "@octoforge/queue 1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Runtime and environment
+      description: Node.js, pnpm, PostgreSQL, operating system and deployment type.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized logs
+    validations:
+      required: true

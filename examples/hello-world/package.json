@@ -1,10 +1,10 @@
 {
   "name": "@octoforge/example-hello-world",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx src/index.ts",
@@ -16,10 +16,13 @@
     "@octoforge/core": "workspace:*",
     "@octoforge/github": "workspace:*",
     "@octoforge/queue": "workspace:*",
-    "@octoforge/webhooks": "workspace:*"
+    "@octoforge/webhooks": "workspace:*",
+    "@octoforge/config": "workspace:*",
+    "@octoforge/plugin-auto-label": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.20.6",
-    "@types/node": "^22.19.1"
-  }
+    "@types/node": "^26.6.12"
+  },
+  "sideEffects": false
 }

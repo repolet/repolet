@@ -30,7 +30,10 @@ export interface WebhookReceiveResult {
 }
 
 export class WebhookError extends Error {
-  constructor(message: string, public readonly statusCode: number) {
+  constructor(
+    message: string,
+    public readonly statusCode: number
+  ) {
     super(message);
     this.name = "WebhookError";
   }
@@ -44,40 +47,61 @@ function asObject(value: unknown): Record<string, unknown> {
 }
 
 export function createWebhookReceiver(options: WebhookReceiverOptions) {
-  const maxBodyBytes = options.maxBodyBytes ?? 1_000_000;
+  const maxBodyBytes = options.maxBodyBytes ?? 25_000_000;
   if (!options.secret) throw new TypeError("Webhook secret is required");
-  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) throw new TypeError("maxBodyBytes must be a positive integer");
+  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0)
+    throw new TypeError("maxBodyBytes must be a positive integer");
 
   return {
     async receive(rawBody: Uint8Array, headers: WebhookHeaders): Promise<WebhookReceiveResult> {
-      if (rawBody.byteLength > maxBodyBytes) throw new WebhookError("Webhook payload exceeds configured size limit", 413);
+      if (rawBody.byteLength > maxBodyBytes)
+        throw new WebhookError("Webhook payload exceeds configured size limit", 413);
       if (!verifyWebhookSignature(rawBody, headers["x-hub-signature-256"], options.secret)) {
         throw new WebhookError("Invalid webhook signature", 401);
       }
       const deliveryId = headers["x-github-delivery"];
       const eventHeader = headers["x-github-event"];
-      if (!deliveryId || deliveryId.length > 200) throw new WebhookError("Missing or invalid X-GitHub-Delivery header", 400);
-      if (!eventHeader || !/^[a-z_]+$/i.test(eventHeader)) throw new WebhookError("Missing or invalid X-GitHub-Event header", 400);
+      if (!deliveryId || deliveryId.length > 200 || /[\u0000-\u001f\u007f]/.test(deliveryId))
+        throw new WebhookError("Missing or invalid X-GitHub-Delivery header", 400);
+      if (!eventHeader || !/^[a-z_]+$/i.test(eventHeader))
+        throw new WebhookError("Missing or invalid X-GitHub-Event header", 400);
 
       let parsed: unknown;
       try {
         parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(rawBody));
       } catch (error) {
-        throw new WebhookError(`Invalid JSON payload: ${error instanceof Error ? error.message : "decode failed"}`, 400);
+        throw new WebhookError(
+          `Invalid JSON payload: ${error instanceof Error ? error.message : "decode failed"}`,
+          400
+        );
       }
       const payload = asObject(parsed);
-      const eventName = normalizeEventName(eventHeader, payload);
+      const normalizedHeader = eventHeader.toLowerCase();
+      const eventName = normalizeEventName(normalizedHeader, payload);
+      if (!/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$/.test(eventName)) {
+        throw new WebhookError("Invalid GitHub event/action name", 400);
+      }
+      const receivedAt = options.clock?.() ?? new Date();
+      if (!(receivedAt instanceof Date) || !Number.isFinite(receivedAt.getTime())) {
+        throw new WebhookError("Webhook receiver clock returned an invalid date", 500);
+      }
+      const installationId = extractInstallationId(payload);
+      const repositoryId = extractRepositoryId(payload);
       const envelope: EventEnvelope = {
         id: deliveryId,
         eventName,
         ...(typeof payload["action"] === "string" ? { action: payload["action"] } : {}),
-        ...(extractInstallationId(payload) !== undefined ? { installationId: extractInstallationId(payload) } : {}),
-        ...(extractRepositoryId(payload) !== undefined ? { repositoryId: extractRepositoryId(payload) } : {}),
-        receivedAt: (options.clock?.() ?? new Date()).toISOString(),
+        ...(installationId !== undefined ? { installationId } : {}),
+        ...(repositoryId !== undefined ? { repositoryId } : {}),
+        receivedAt: receivedAt.toISOString(),
         payload
       };
       const accepted = await options.queue.enqueue(envelope);
-      return { statusCode: accepted ? 202 : 200, status: accepted ? "accepted" : "duplicate", deliveryId };
+      return {
+        statusCode: accepted ? 202 : 200,
+        status: accepted ? "accepted" : "duplicate",
+        deliveryId
+      };
     }
   };
 }

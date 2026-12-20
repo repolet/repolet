@@ -1,53 +1,65 @@
 # Architecture
 
-## Runtime boundaries
+## Principles
 
-OctoForge separates generic event processing from GitHub-specific APIs and HTTP transport:
+- Small dependency-light core; GitHub SDK, HTTP ingress and storage are adapters.
+- Explicit typed event and plugin contracts.
+- Least-privilege permission declarations.
+- Durable acceptance before webhook acknowledgement.
+- At-least-once execution with explicit idempotency expectations.
+- Stable ESM package boundaries and Node.js LTS support.
 
-- `core` knows about event envelopes, application lifecycle, handlers, plugin manifests and logging. It does not import Octokit or an HTTP framework.
-- `github` owns the Octokit authentication strategy and installation-client factory.
-- `webhooks` validates GitHub's signature and converts a request into an event envelope accepted by a queue.
-- `queue` persists deliveries, leases jobs to workers, and records completion/retry/dead-letter state.
-- `adapter-node` is the Node.js HTTP boundary and provides liveness/readiness endpoints.
-- `config`, `testing`, `cli` and first-party plugins are optional supporting packages.
-
-## Delivery path
+## Packages and dependency direction
 
 ```text
-GitHub
-  -> POST /webhooks/github
-  -> bounded raw-body read
-  -> HMAC-SHA256 verification
-  -> event/action normalization
-  -> unique delivery-ID insert
-  -> 202 Accepted
-  -> worker claims a lease
-  -> Application.receive(envelope)
-  -> installation-scoped Octokit client
-  -> plugin handlers
-  -> queue ack OR bounded retry/dead-letter
+@octoforge/core
+    ^       ^       ^       ^
+    |       |       |       |
+ github  webhooks  queue  config/testing
+    |       |
+ plugin  adapter-node
+    |
+ example app composes all adapters
 ```
 
-The HTTP receiver does not run plugin business logic. This keeps GitHub's webhook response path short and keeps slow network operations out of request handling.
+`core` owns `Application`, event envelopes, plugin lifecycle, middleware, structured logging and framework errors. It does not import Octokit, PostgreSQL, YAML or an HTTP server.
 
-## Event names
+`github` creates App/installation-scoped Octokit clients and compares required permissions with grants. `webhooks` verifies the raw HTTP body and persists a normalized event through the queue contract. `queue` provides development and PostgreSQL implementations plus worker lifecycle. `adapter-node` translates Node HTTP requests into webhook receiver calls. `config` validates versioned repository settings. `testing` provides deterministic fixtures and mocks.
 
-GitHub sends an event header such as `issues` and a JSON `action` such as `opened`. OctoForge normalizes those into event names such as `issues.opened`. Events without an action remain `push`, `installation`, and so on. The currently declared built-in type map covers common events; unknown event names remain accepted as extensible strings with a generic payload type. These TypeScript types are compile-time contracts, not complete runtime schemas for every GitHub payload version. The ingress layer verifies JSON structure and routing metadata; plugins should still validate optional or security-sensitive payload fields before use.
+## Event dispatch
 
-## Plugin model
+GitHub's `X-GitHub-Event` header and payload `action` are normalized to names such as `issues.opened`. A plugin manifest declares its event names and permission set. At registration time, core validates names, prevents duplicate plugin registration, scopes a plugin's handlers/middleware to declared events, and rolls registration state back if setup fails.
 
-A plugin is a manifest plus a setup function. Manifests declare a name, event subscriptions, optional version and requested permission map. Setup registers event handlers and middleware. Registration is asynchronous so plugins may initialize external resources, but setup should remain fast; long-running work belongs in handlers/workers.
+Unknown GitHub event names remain representable as generic events so new GitHub event types do not require a core package release. Application handlers still decide whether they subscribe to those events.
 
-Plugins execute in the same Node.js process. They are trusted application code, not a sandbox. Do not load unknown npm packages or user-provided scripts as plugins.
+## Authentication
 
-## Queue semantics
+`@octoforge/github` uses Octokit's GitHub App authentication strategy. Installation-scoped clients are cached in a bounded LRU map, allowing Octokit's auth strategy to reuse/refresh installation tokens. The application receives a client only when the envelope has an installation ID. Events without an installation context (for example `ping`) have `context.octokit === undefined`.
 
-The queue contract is intentionally small: enqueue, claim, ack, retry and close. PostgreSQL persists each entire event envelope as JSONB and uses a unique delivery ID. Workers atomically claim available jobs with `FOR UPDATE SKIP LOCKED`. Claims are leased; a worker crash allows a later worker to reclaim an expired lease.
+## Webhook pipeline
 
-This provides **at-least-once execution**. Exactly-once side effects across a database and GitHub's API are not generally achievable without a distributed transaction supported by both systems. Handlers must be idempotent and should use current remote state or a stable operation key before writing.
+1. Node adapter validates route, method, media type and body limit.
+2. Receiver validates signature before parsing.
+3. Payload is normalized into `EventEnvelope`.
+4. Queue adapter accepts or identifies a duplicate delivery.
+5. Adapter responds `202` for new acceptance or `200` for already-known delivery.
+6. Worker claims with a bounded lease, renews while processing and then acknowledges/retries.
 
-## Permission model
+## Queue and recovery
 
-Plugin manifests declare requested GitHub permissions. GitHub installation permission grants are controlled by GitHub and the installing account. `checkInstallationPermissions` compares a declared requirement map with the actual permission map returned by GitHub. The app bootstrap should call it after loading installation information and should provide actionable diagnostics for missing permissions.
+PostgreSQL uses `FOR UPDATE SKIP LOCKED` to safely claim rows across workers. The `locked_by` and `locked_until` fields implement ownership and leases. A stale lease can be reclaimed. Queue transitions require the active worker lease. Attempts are bounded; retry delay uses exponential backoff with jitter; exhausted deliveries become `dead` and can be requeued after operator review.
 
-A permission declaration does not grant the permission. The app registration and installation must request and receive it. `Application.requiredPermissions` aggregates the strongest requirement across registered plugins, while `Application.requiredWebhookEvents` converts action-qualified names such as `issues.opened` into GitHub App event subscription names such as `issues`.
+No queue can atomically commit a PostgreSQL acknowledgement and an external GitHub REST side effect in a single transaction. The framework therefore makes no exactly-once claim. Application handlers must use stable idempotency keys or inspect current GitHub state before mutating it.
+
+## Configuration
+
+The config package loads a size-bounded YAML document with unique keys and validates the version and plugin mapping. It is intentionally not a general workflow language. Plugins own validation for their own config schema and should reject unknown/unsafe input.
+
+## Extension points
+
+- Custom `DeliveryQueue` implementations.
+- Custom Octokit installation client factory.
+- Application/plugin middleware.
+- Plugin manifests and setup functions.
+- HTTP adapter at the receiver boundary.
+- Structured logger adapter.

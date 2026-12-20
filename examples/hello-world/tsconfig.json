@@ -6,7 +6,9 @@
     { "path": "../../packages/github" },
     { "path": "../../packages/webhooks" },
     { "path": "../../packages/queue" },
-    { "path": "../../packages/adapter-node" }
+    { "path": "../../packages/adapter-node" },
+    { "path": "../../packages/config" },
+    { "path": "../../plugins/auto-label" }
   ],
   "include": ["src/**/*.ts"]
 }

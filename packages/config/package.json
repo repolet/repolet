@@ -1,11 +1,11 @@
 {
   "name": "@octoforge/config",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Validated repository and application configuration for OctoForge",
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=24.0.0"
   },
   "files": [
     "dist",
@@ -14,15 +14,21 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "dependencies": {
-    "yaml": "^2.8.1",
+    "yaml": "^2.9.1",
     "@octoforge/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",
     "clean": "tsc -b --clean"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "types": "./dist/index.d.ts"
 }

@@ -1,73 +1,91 @@
 # Operations and deployment
 
-## GitHub App setup
+## Runtime topology
 
-1. Create a GitHub App in the account settings where it should live.
-2. Set the webhook URL to `https://YOUR_HOST/webhooks/github`.
-3. Generate a webhook secret and a private key.
-4. Subscribe only to the events your installed plugins need (for the hello-world example, subscribe to **Issues**).
-5. Grant only the permissions required by the app. The example that comments on issues needs Issues: write and Metadata: read.
-6. Install the app on a test repository.
-7. Store the App ID, private key and webhook secret in a secret manager/environment; never commit them.
+Run the webhook gateway and one or more worker processes against the same PostgreSQL database. The reference app runs gateway and worker in one Node.js process for simplicity. Larger deployments may separate these responsibilities, but the webhook process must enqueue durably before returning `2xx`.
 
-The example's `issues.opened` handler needs the issue write permission. If a required permission is missing or an event is not subscribed, the corresponding function will not work even though the TypeScript compiles.
+```text
+GitHub
+  | HTTPS webhook
+  v
+Ingress / Node adapter -----> PostgreSQL delivery queue
+                                  |
+                                  v
+                            Worker process(es)
+                                  |
+                                  v
+                              Octokit API
+```
 
-## Environment variables
+## Environment
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `GITHUB_APP_ID` | Yes | Numeric GitHub App ID |
-| `GITHUB_PRIVATE_KEY_PATH` | Yes in example | Path to PEM private key |
-| `GITHUB_WEBHOOK_SECRET` | Yes | HMAC secret used to validate webhook bodies |
-| `DATABASE_URL` | Production | PostgreSQL connection string |
-| `HOST` | No | Bind address; default `127.0.0.1` |
-| `PORT` | No | HTTP port; default `3000` |
-| `WEBHOOK_PATH` | No | Webhook path; default `/webhooks/github` |
-| `LOG_LEVEL` | No | `debug`, `info`, `warn` or `error` |
+Required for the reference app:
 
-Use a secret manager or injected environment variables in production. The `.env` file is a local development convenience only.
+- `GITHUB_APP_ID`: positive numeric App ID.
+- `GITHUB_PRIVATE_KEY_PATH`: path to an RSA PEM private key.
+- `GITHUB_WEBHOOK_SECRET`: same secret configured in App settings.
+- `DATABASE_URL`: PostgreSQL connection string (mandatory in production).
 
-## PostgreSQL queue
+Optional:
 
-The queue creates the required table and indexes when `PostgresQueue.migrate()` runs. In a controlled production environment, prefer running the SQL migration as a separate deployment step and restrict runtime credentials to the necessary table operations.
+- `HOST` (default `127.0.0.1`), `PORT` (default `3000`).
+- `WEBHOOK_PATH` (default `/webhooks/github`).
+- `LOG_LEVEL` (`debug`, `info`, `warn`, `error`).
+- `GITHUB_API_BASE_URL` for GitHub Enterprise Server when explicitly configured by the application.
 
-The claim operation uses PostgreSQL row locking and expiring leases. Workers automatically renew their lease while a handler is running. Keep webhook handlers bounded and delegate very long work to dedicated jobs; tune `leaseMs` to match expected process/network pauses.
+Do not expose a local development listener directly to the internet. Use HTTPS ingress or a secure tunnel during development.
 
-## GitHub delivery failures and recovery
+## Database
 
-The queue can retry only deliveries that were durably accepted by this application. If the database is unavailable before the webhook row is committed, the receiver returns a 5xx and the delivery is not stored locally. GitHub does not automatically retry failed webhook deliveries indefinitely. Monitor the App's webhook delivery page and use GitHub's delivery redelivery control/API to resend failed deliveries after the dependency is healthy. Record and alert on the affected delivery IDs. Do not confuse this ingress recovery with the worker retry policy, which applies only after a delivery has been persisted.
+The example calls `PostgresQueue.migrate()` before starting the listener. In production, use a migration identity with DDL permission during deployment and a restricted runtime database role for the application where practical. Back up the database and test restore procedures.
 
-## Horizontal scaling
+Queue migrations are shipped in `@octoforge/queue/sql`. Keep them immutable after release. Add new numbered migrations rather than editing migrations that may already have been applied.
 
-Multiple application instances can share the same PostgreSQL queue. Each instance may run one or more workers. Use separate worker IDs (the built-in worker creates unique IDs), monitor queue age, and size concurrency against GitHub rate limits and database capacity.
+`pruneTerminalDeliveries({ completedBefore, deadBefore, limit })` deletes terminal rows in bounded batches. Schedule this method from a maintenance job. It never deletes pending or processing rows. Choose retention based on compliance, incident response and support needs.
 
-Ordering is not guaranteed across workers. If ordering matters for a repository or installation, introduce a partition/keyed queue strategy and test its throughput and starvation characteristics.
+## Webhook configuration
 
-## Health checks
+1. Set the App webhook URL to the public HTTPS endpoint plus `WEBHOOK_PATH`.
+2. Set a high-entropy random webhook secret.
+3. Subscribe to the events returned by `app.requiredWebhookEvents`. The bundled auto-label plugin needs both `issues` and `pull_request` events.
+4. Grant permissions returned by `app.requiredPermissions` plus any required base permissions such as Metadata read.
+5. Install the App on only the target repositories.
 
-- `GET /healthz`: process is serving HTTP.
-- `GET /readyz`: readiness callback; configure it to verify database and required dependencies.
+The framework does not use the GitHub App Manifest flow to create the App automatically. `octoforge manifest` writes an editable manifest template only. Review its event subscriptions and permissions against the handlers you actually enable.
 
-A liveness check should not fail only because a downstream optional API is temporarily unavailable. A readiness check should fail when the process cannot safely accept work.
+## Reliability and redelivery
 
-## Reverse proxy
+- HTTP ingress responds only after the queue accepts the delivery.
+- If the database is unavailable before acceptance, the request fails and the delivery is not in the local queue. Alert on GitHub failed deliveries and redeliver from GitHub after restoring service.
+- After queue acceptance, worker retries are bounded and exhausted jobs become dead letters. If a process repeatedly crashes after claiming a job, the expired final lease also moves the job to dead letter rather than permitting an unbounded crash/re-execution loop.
+- Use `requeueDead(deliveryId)` after inspecting and correcting a dead-letter cause.
+- If a process crashes while processing, an expired lease allows another worker to claim the delivery.
+- An already-completed delivery ID is treated as a duplicate. The Postgres adapter allows a delivery ID in dead state to be redelivered/requeued.
+- At-least-once processing means API side effects must be idempotent.
 
-Terminate TLS at a trusted load balancer or reverse proxy. Preserve request bodies byte-for-byte and forward `X-Hub-Signature-256`, `X-GitHub-Event`, and `X-GitHub-Delivery`. Do not parse and re-serialize JSON before signature verification. Restrict access to the webhook endpoint where practical, but do not rely on source IP allowlists instead of signature verification.
+## Scaling
 
-## Shutdown
+Scale worker concurrency after observing GitHub API rate limits, per-repository ordering needs and DB pool capacity. The default worker processes concurrently; it does not guarantee order between different deliveries. If a workflow requires per-installation or per-repository ordering, partition work or add an explicit keyed scheduler before increasing concurrency.
 
-On SIGINT/SIGTERM, stop accepting new HTTP requests, abort worker polling, let in-flight handlers settle, and close the queue/database pool. The sample performs a basic graceful shutdown; production orchestration should configure a termination grace period longer than the expected in-flight work window.
+Use separate PostgreSQL connection pools per process. Avoid running schema migrations concurrently from every replica; the built-in advisory lock serializes migration application, but production deployment should still run migrations as a controlled release step.
 
-## Monitoring
+## Health and observability
 
-Alert on:
+- `GET /healthz` checks process liveness.
+- `GET /readyz` should check the dependencies needed to accept webhook work.
+- Watch request `5xx`, failed signature counts, accepted/duplicate counts, queue age, attempts, dead-letter count, database pool exhaustion and GitHub API secondary/rate-limit responses.
+- Include delivery ID and event name in correlation logs. Do not log full payloads or secrets.
 
-- sustained queue age growth;
-- dead-letter jobs;
-- repeated signature failures;
-- elevated handler failure/retry rates;
-- database pool exhaustion;
-- GitHub API rate-limit exhaustion;
-- webhook endpoint 5xx responses.
+The logger redacts common token patterns and secret-like keys; do not rely on it as a substitute for avoiding sensitive data in logs.
 
-Do not log private keys, installation access tokens, webhook secrets or complete payloads by default.
+## Graceful shutdown
+
+The process should stop accepting new webhook requests, stop new queue claims, allow in-flight handlers a bounded completion window, then close the HTTP server and DB pool. Set container termination grace periods accordingly. If a worker cannot finish before termination, its lease expires and another worker can retry it; side effects may be repeated.
+
+## Container
+
+`examples/hello-world/Dockerfile` demonstrates a monorepo-aware multi-stage build. Use a non-root runtime user, read-only filesystem where feasible, external secrets and an orchestrator-managed PostgreSQL service. Never include `.env` or PEM files in the build context.
+
+## PostgreSQL integration test safety
+
+The optional `OCTOFORGE_TEST_DATABASE_URL` integration suite **drops and recreates** the `octoforge_deliveries` and `octoforge_schema_migrations` tables. Use only a disposable, isolated test database whose database name contains `test` (for example, `octoforge_test`). The suite refuses a configured database name without that marker. Never point this variable at staging or production.
