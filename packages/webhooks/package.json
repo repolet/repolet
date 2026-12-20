@@ -1,0 +1,12 @@
+{
+  "name": "@octoforge/webhooks",
+  "version": "0.1.0",
+  "description": "Secure GitHub webhook verification and delivery ingestion",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "files": ["dist", "README.md"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": { "@octoforge/core": "workspace:*" },
+  "scripts": { "build": "tsc -b", "clean": "tsc -b --clean" }
+}

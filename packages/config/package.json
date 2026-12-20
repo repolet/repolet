@@ -1,0 +1,28 @@
+{
+  "name": "@octoforge/config",
+  "version": "0.1.0",
+  "description": "Validated repository and application configuration for OctoForge",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "yaml": "^2.8.1",
+    "@octoforge/core": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean"
+  }
+}

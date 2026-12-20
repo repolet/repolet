@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/github" },
+    { "path": "packages/webhooks" },
+    { "path": "packages/queue" },
+    { "path": "packages/adapter-node" },
+    { "path": "packages/config" },
+    { "path": "packages/testing" },
+    { "path": "packages/cli" },
+    { "path": "plugins/auto-label" },
+    { "path": "examples/hello-world" }
+  ]
+}

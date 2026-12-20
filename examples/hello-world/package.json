@@ -1,0 +1,25 @@
+{
+  "name": "@octoforge/example-hello-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx src/index.ts",
+    "build": "tsc -b",
+    "start": "node --env-file-if-exists=.env dist/index.js"
+  },
+  "dependencies": {
+    "@octoforge/adapter-node": "workspace:*",
+    "@octoforge/core": "workspace:*",
+    "@octoforge/github": "workspace:*",
+    "@octoforge/queue": "workspace:*",
+    "@octoforge/webhooks": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "@types/node": "^22.19.1"
+  }
+}

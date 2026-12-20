@@ -1,0 +1,11 @@
+{
+  "name": "@octoforge/core",
+  "version": "0.1.0",
+  "description": "Dependency-light typed runtime for GitHub App automations",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "files": ["dist", "README.md"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": { "build": "tsc -b", "clean": "tsc -b --clean" }
+}
