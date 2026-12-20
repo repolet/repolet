@@ -8,7 +8,8 @@
     { "path": "../../packages/queue" },
     { "path": "../../packages/adapter-node" },
     { "path": "../../packages/config" },
-    { "path": "../../plugins/auto-label" }
+    { "path": "../../plugins/auto-label" },
+    { "path": "../../plugins/pr-title" }
   ],
   "include": ["src/**/*.ts"]
 }

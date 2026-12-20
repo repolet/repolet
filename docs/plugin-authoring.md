@@ -11,9 +11,9 @@ import type { InstallationOctokit } from "@octoforge/github";
 export const plugin = definePlugin<InstallationOctokit>({
   manifest: {
     name: "welcome",
-    version: "1.0.0",
+    version: "1.1.0",
     events: ["issues.opened"],
-    permissions: { issues: "write" }
+    permissions: { issues: "write" },
   },
   setup(app) {
     app.on("issues.opened", async (context) => {
@@ -22,10 +22,10 @@ export const plugin = definePlugin<InstallationOctokit>({
         owner: context.payload.repository.owner.login,
         repo: context.payload.repository.name,
         issue_number: context.payload.issue.number,
-        body: "Welcome!"
+        body: "Welcome!",
       });
     });
-  }
+  },
 });
 ```
 

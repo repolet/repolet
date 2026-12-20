@@ -8,7 +8,7 @@ import { createInstallationClientFactory, checkInstallationPermissions } from "@
 const clients = createInstallationClientFactory({
   appId: Number(process.env.GITHUB_APP_ID),
   privateKey: process.env.GITHUB_PRIVATE_KEY!,
-  maxCachedInstallations: 500
+  maxCachedInstallations: 500,
 });
 
 const octokit = clients(123456);
@@ -16,7 +16,7 @@ await octokit.rest.issues.listForRepo({ owner: "octo-org", repo: "example" });
 
 const permissionCheck = checkInstallationPermissions(
   { issues: "write" },
-  { issues: "write", metadata: "read" }
+  { issues: "write", metadata: "read" },
 );
 ```
 

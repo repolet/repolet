@@ -4,7 +4,7 @@
 
 It provides a small application runtime, GitHub App authentication through Octokit, signed webhook ingress, PostgreSQL-backed delivery processing, a Node.js HTTP adapter, configuration loading, a CLI, testing helpers, and first-party automation plugins.
 
-> **Release:** `1.0.0` source candidate. The API surface and release tooling are versioned for v1.0.0. Before publishing or deploying this repository, generate and commit `pnpm-lock.yaml`, run the full CI workflow on Node.js 24 and 26, and complete the deployment/security checklist. This execution environment cannot reach the npm registry, so a real dependency installation and lockfile resolution could not be performed here.
+> **Release:** `1.1.0` source candidate. This minor release adds base-event routing, event filters and a Conventional Commit PR-title Check Run plugin. Before publishing or deploying this repository, generate and commit `pnpm-lock.yaml`, run the full CI workflow on Node.js 24 and 26, and complete the deployment/security checklist. This execution environment cannot reach the npm registry, so a real dependency installation and lockfile resolution could not be performed here.
 
 ## Guarantees and non-guarantees
 
@@ -72,15 +72,18 @@ The generated app uses PostgreSQL and does not silently fall back to volatile in
 
 ```ts
 import { Application, createConsoleLogger } from "@octoforge/core";
-import { createInstallationClientFactory, type InstallationOctokit } from "@octoforge/github";
+import {
+  createInstallationClientFactory,
+  type InstallationOctokit,
+} from "@octoforge/github";
 
 const app = new Application<InstallationOctokit>({
   requiredPermissions: { issues: "write" },
   octokitFactory: createInstallationClientFactory({
     appId: Number(process.env.GITHUB_APP_ID),
-    privateKey: process.env.GITHUB_PRIVATE_KEY!
+    privateKey: process.env.GITHUB_PRIVATE_KEY!,
   }),
-  logger: createConsoleLogger("info")
+  logger: createConsoleLogger("info"),
 });
 
 app.on("issues.opened", async (context) => {
@@ -90,12 +93,12 @@ app.on("issues.opened", async (context) => {
     owner: context.payload.repository.owner.login,
     repo: context.payload.repository.name,
     issue_number: context.payload.issue.number,
-    body: "Thanks for opening this issue!"
+    body: "Thanks for opening this issue!",
   });
 });
 
 console.log(app.requiredWebhookEvents); // ["issues"]
-console.log(app.requiredPermissions); // { issues: "write" }
+console.log(app.requiredPermissions);   // { issues: "write" }
 ```
 
 Direct application handlers must declare the GitHub permissions they use with `requiredPermissions` or `app.requirePermissions()`. Plugin permissions are aggregated from each plugin's manifest. This is explicit by design; permissions cannot be safely inferred from arbitrary Octokit calls.
@@ -109,9 +112,9 @@ import type { InstallationOctokit } from "@octoforge/github";
 export const welcomePlugin = definePlugin<InstallationOctokit>({
   manifest: {
     name: "welcome",
-    version: "1.0.0",
+    version: "1.1.0",
     events: ["issues.opened"],
-    permissions: { issues: "write" }
+    permissions: { issues: "write" },
   },
   setup(app) {
     app.on("issues.opened", async (context) => {
@@ -120,10 +123,10 @@ export const welcomePlugin = definePlugin<InstallationOctokit>({
         owner: context.payload.repository.owner.login,
         repo: context.payload.repository.name,
         issue_number: context.payload.issue.number,
-        body: "Welcome!"
+        body: "Welcome!",
       });
     });
-  }
+  },
 });
 ```
 
@@ -133,23 +136,47 @@ Register plugins before starting the HTTP server or worker:
 await app.register(welcomePlugin);
 ```
 
-A plugin may register handlers only for events declared in its manifest. Plugin middleware is scoped to the manifest's events; application middleware registered outside plugin setup is global.
+Action-aware subscriptions and repository filters are available in v1.1:
+
+```ts
+app.on("issues", async (context) => {
+  // Receives all issues actions, but this handler runs only for opened issues
+  // in the explicitly listed repositories.
+}, {
+  actions: ["opened"],
+  repositories: ["acme/api", "acme/web"]
+});
+```
+
+A plugin may register handlers only for events declared in its manifest. A plugin declaring a base event such as `issues` may register action-specific handlers under it. Plugin middleware is scoped to the manifest's events; application middleware registered outside plugin setup is global. See [event routing and filters](docs/event-routing.md) for base-event routing and handler filters, and [the v1.1 migration guide](docs/migration-v1.1.md) for upgrade notes.
 
 ## Packages
 
-| Package                        | Purpose                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------- |
-| `@octoforge/core`              | App lifecycle, typed events, plugin registration, middleware, logger and errors |
-| `@octoforge/github`            | GitHub App authentication, installation Octokit clients and permission checks   |
-| `@octoforge/webhooks`          | HMAC signature validation, payload normalization and durable queue handoff      |
-| `@octoforge/queue`             | In-memory/PostgreSQL queue, transactional migrations, worker pool and retries   |
-| `@octoforge/adapter-node`      | Native HTTP ingress, request limits, `/healthz`, `/readyz` and server lifecycle |
-| `@octoforge/config`            | YAML parsing and versioned plugin configuration validation                      |
-| `@octoforge/testing`           | Test app, webhook fixtures and Octokit mock utilities                           |
-| `@octoforge/cli`               | Project scaffolding, local dev/start, diagnostics and manifest template         |
-| `@octoforge/plugin-auto-label` | First-party literal-match issue and pull-request label automation               |
+| Package | Purpose |
+|---|---|
+| `@octoforge/core` | App lifecycle, typed events, plugin registration, middleware, logger and errors |
+| `@octoforge/github` | GitHub App authentication, installation Octokit clients and permission checks |
+| `@octoforge/webhooks` | HMAC signature validation, payload normalization and durable queue handoff |
+| `@octoforge/queue` | In-memory/PostgreSQL queue, transactional migrations, worker pool and retries |
+| `@octoforge/adapter-node` | Native HTTP ingress, request limits, `/healthz`, `/readyz` and server lifecycle |
+| `@octoforge/config` | YAML parsing and versioned plugin configuration validation |
+| `@octoforge/testing` | Test app, webhook fixtures and Octokit mock utilities |
+| `@octoforge/cli` | Project scaffolding, local dev/start, diagnostics and manifest template |
+| `@octoforge/plugin-auto-label` | First-party literal-match issue and pull-request label automation |
+| `@octoforge/plugin-pr-title` | Conventional Commit PR title validation via GitHub Check Runs |
 
-Each publishable package is independently versioned at `1.0.0` in this release candidate. The example app is private and is not published.
+Each publishable package is independently versioned at `1.1.0` in this release candidate. The example app is private and is not published.
+
+### PR title validation plugin
+
+```ts
+import { prTitlePlugin } from "@octoforge/plugin-pr-title";
+
+await app.register(prTitlePlugin);
+console.log(app.requiredPermissions); // includes { checks: "write" }
+```
+
+The plugin checks opened, edited and reopened pull requests and publishes a GitHub Check Run. The App needs the `pull_request` webhook and `Checks: write`. Configure branch protection independently if this check should block merging.
 
 ## Event delivery lifecycle
 
@@ -168,8 +195,8 @@ GitHub expects webhook endpoints to respond promptly. Keep the HTTP request path
 
 For the Hello World app:
 
-- Subscribe to the `issues` and `pull_request` webhook events (the example enables the auto-label plugin for both).
-- Grant `Issues: write`, `Pull requests: write` and the standard `Metadata: read` permission.
+- Subscribe to the `issues`, `pull_request` and `installation` webhook events (the example uses installation deletion to evict its cached client).
+- Grant `Issues: write`, `Pull requests: write`, `Checks: write` and the standard `Metadata: read` permission. The PR-title plugin publishes Check Runs for opened, edited and reopened pull requests.
 - Install the App on only the repositories it needs.
 - Configure the exact webhook URL and a randomly generated webhook secret.
 - Use the App's RSA private key; do not use a personal access token as the app's default identity.
@@ -219,6 +246,8 @@ pnpm verify:packages
 - This repository snapshot was assembled without registry connectivity. Dependency resolution, full compilation, full Vitest execution, PostgreSQL integration tests and security review must complete in CI/staging before production sign-off.
 
 ## Security and support
+
+See [event routing and filters](docs/event-routing.md) for base-event subscriptions, action filters and repository predicates.
 
 Read [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md) before deployment. Report vulnerabilities privately using the process in `SECURITY.md`.
 

@@ -1,33 +1,41 @@
-# OctoForge v1.0.0 release readiness
+# OctoForge v1.1.0 release readiness
 
-This repository is versioned as `1.0.0`, but the supplied archive is a **release candidate source snapshot**, not a claim that a production deployment has been independently verified.
+This repository is versioned at `1.1.0` and is supplied as a **release-candidate source snapshot**. It is not a claim that the full dependency-integrated CI matrix or a production GitHub App deployment has passed.
+
+## New in v1.1.0
+
+- Base-event subscriptions and event filters (`actions`, `repositories`, async `predicate`).
+- Narrow handler registration under plugin base-event declarations.
+- `@octoforge/plugin-pr-title`, which publishes Check Runs for opened, edited and reopened pull requests.
+- A new typed `pull_request.edited` event.
 
 ## Release gates
 
-- [ ] Generate `pnpm-lock.yaml` with the pinned pnpm version and commit it.
-- [ ] Run `pnpm install --frozen-lockfile` on Node.js 24 and Node.js 26.
+- [ ] Generate and commit `pnpm-lock.yaml` using pnpm 12.30.1.
+- [ ] Run `pnpm install --frozen-lockfile` on Node.js 24 and 26.
 - [ ] Run `pnpm verify` on both supported Node.js versions.
 - [ ] Run `pnpm audit --audit-level=high` and remediate or document every finding.
 - [ ] Run PostgreSQL integration tests against a disposable PostgreSQL 14+ database using `OCTOFORGE_TEST_DATABASE_URL`.
-- [ ] Perform GitHub App end-to-end tests using a test organization and least-privilege installation.
+- [ ] Verify base-event and filter behaviour under Vitest with installed dependencies.
+- [ ] Perform GitHub App end-to-end tests for auto-label and PR-title Check Runs using a test organization and least-privilege installation.
+- [ ] Verify the app has all required events and permissions (`issues`, `pull_request`; Issues/PR write, Checks write as used).
 - [ ] Run load, failure-injection, backup/restore and graceful-shutdown tests in staging.
 - [ ] Review permissions, data retention, secrets handling, plugin trust boundaries and incident response.
-- [ ] Build and scan the example container image; verify the runtime filesystem and non-root user.
+- [ ] Build and scan the example container image; verify runtime filesystem and non-root user.
 - [ ] Publish packages to npm only after all gates pass and the release pull request is reviewed.
 
 ## Validation in the authoring environment
 
-The package registry was unreachable during repository assembly, so dependencies could not be installed and a genuine pnpm lockfile could not be generated. The authoring environment provided Node.js 22.16.0 and global TypeScript 5.8.3, not the pinned Node.js 24/26 and TypeScript 7.1 toolchain.
+The authoring runtime has Node.js 22.16.0 and global TypeScript 5.8.3. It does not have pnpm installed, and external package registry access was not available for dependency installation. A genuine lockfile was not fabricated.
 
-Checks completed here:
+Checks completed in the authoring environment:
 
-- All 9 publishable package manifests and internal workspace references validated.
-- All 25 JSON files parsed; all 31 TypeScript files parsed with zero syntax diagnostics.
-- Application source type-checked with global TypeScript 5.8.3 using temporary ambient declarations for external packages. This does not verify the real Octokit, pg or yaml type declarations.
-- A transpiled runtime smoke test exercised plugin registration, permission/event aggregation, webhook signature verification, duplicate delivery handling, Node HTTP ingress, in-memory queue processing, acknowledgement and crash-recovery dead-letter handling.
-- The CLI scaffold command was smoke-tested and its generated project files inspected.
-- GitHub Actions, workspace and Compose YAML parsed successfully.
+- `scripts/verify-packages.mjs` passed for all 10 independently publishable packages, including version, exports, engine and workspace dependency checks.
+- Updated CI and release workflows to the supported `pnpm/setup@v1` bootstrap action with explicit Node.js 24/26 runtime selection.
+- TypeScript 5.8.3 strict checking passed across all package, plugin, example and test TypeScript files using temporary ambient declarations for external modules. This verifies project-local types and control flow, but does not substitute for the real pinned dependency type declarations.
+- Dependency-free runtime smoke tests passed for base-event routing, action/repository filters, registration-order preservation, required PR-title plugin events/permissions, and success/failure Check Run decisions.
+- All repository JSON manifests and YAML files parsed successfully.
 
-Not executed: dependency resolution, the real package build with pinned TypeScript/dependency versions, the Vitest suite, ESLint, PostgreSQL-backed integration tests, Docker image build, GitHub App end-to-end tests, load/failure-injection tests and independent security review.
+Not executed: registry-backed dependency resolution, actual pnpm 12 install, real dependency-integrated build, Vitest test runner, ESLint, PostgreSQL integration tests, Docker image build, load/failure-injection tests or real GitHub App end-to-end tests. These remain mandatory release gates.
 
-Do not remove the CI lockfile gate or mark this release production-approved until the checklist above is completed in CI and staging.
+Do not mark the release production-approved until the checklist above completes in CI and staging.

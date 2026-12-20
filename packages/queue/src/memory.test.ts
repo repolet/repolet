@@ -2,12 +2,7 @@ import { describe, expect, it } from "vitest";
 import { InMemoryQueue } from "./memory.js";
 import type { EventEnvelope } from "@octoforge/core";
 
-const envelope: EventEnvelope = {
-  id: "delivery-1",
-  eventName: "push",
-  receivedAt: new Date().toISOString(),
-  payload: {}
-};
+const envelope: EventEnvelope = { id: "delivery-1", eventName: "push", receivedAt: new Date().toISOString(), payload: {} };
 
 describe("InMemoryQueue", () => {
   it("deduplicates delivery IDs", async () => {
@@ -52,6 +47,7 @@ it("bounds retained records in the in-memory development queue", async () => {
   await expect(queue.enqueue({ ...envelope, id: "delivery-2" })).rejects.toThrow("queue is full");
 });
 
+
 it("retains completed rows for the configured window from completion time", async () => {
   const queue = new InMemoryQueue({ maxEntries: 1, retentionMs: 60_000 });
   await queue.enqueue({ ...envelope, receivedAt: "2000-01-01T00:00:00.000Z" });
@@ -69,6 +65,7 @@ it("rejects invalid delivery IDs and snapshots accepted event envelopes", async 
   const claimed = await queue.claim("worker-a", 30_000);
   expect(claimed?.envelope.payload).toEqual({ action: "opened" });
 });
+
 
 it("dead-letters an expired final attempt instead of executing after a crash", async () => {
   const queue = new InMemoryQueue();

@@ -5,12 +5,10 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 function printHelp(): void {
-  process.stdout.write(
-    `\nOctoForge CLI v${VERSION}\n\nUsage:\n  octoforge create <name>   Create a GitHub App automation project\n  octoforge dev             Run the project in development mode\n  octoforge start           Run the built application\n  octoforge doctor          Check local prerequisites and credentials\n  octoforge manifest        Write a GitHub App manifest template\n  octoforge --version       Print the CLI version\n  octoforge --help          Show this help\n\n`
-  );
+  process.stdout.write(`\nOctoForge CLI v${VERSION}\n\nUsage:\n  octoforge create <name>   Create a GitHub App automation project\n  octoforge dev             Run the project in development mode\n  octoforge start           Run the built application\n  octoforge doctor          Check local prerequisites and credentials\n  octoforge manifest        Write a GitHub App manifest template\n  octoforge --version       Print the CLI version\n  octoforge --help          Show this help\n\n`);
 }
 
 function isErrno(error: unknown, code: string): boolean {
@@ -19,9 +17,7 @@ function isErrno(error: unknown, code: string): boolean {
 
 async function createProject(name: string): Promise<void> {
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name) || name === "." || name === "..") {
-    throw new Error(
-      "Project name must start with a letter or number and contain only letters, numbers, dots, underscores and hyphens."
-    );
+    throw new Error("Project name must start with a letter or number and contain only letters, numbers, dots, underscores and hyphens.");
   }
   const target = resolve(process.cwd(), name);
   await mkdir(target).catch((error: unknown) => {
@@ -30,64 +26,39 @@ async function createProject(name: string): Promise<void> {
   });
 
   const files: Record<string, string> = {
-    "package.json":
-      JSON.stringify(
-        {
-          name,
-          private: true,
-          type: "module",
-          engines: { node: ">=24.0.0" },
-          scripts: {
-            dev: "node --env-file-if-exists=.env --import tsx src/index.ts",
-            build: "tsc -b",
-            start: "node --env-file-if-exists=.env dist/index.js",
-            typecheck: "tsc -b --pretty"
-          },
-          dependencies: {
-            "@octoforge/adapter-node": "^1.0.0",
-            "@octoforge/core": "^1.0.0",
-            "@octoforge/github": "^1.0.0",
-            "@octoforge/queue": "^1.0.0",
-            "@octoforge/webhooks": "^1.0.0"
-          },
-          devDependencies: { "@types/node": "^26.6.12", tsx: "^4.20.6", typescript: "^7.1.2" }
-        },
-        null,
-        2
-      ) + "\n",
-    "tsconfig.json":
-      JSON.stringify(
-        {
-          compilerOptions: {
-            target: "ES2024",
-            lib: ["ES2024"],
-            module: "NodeNext",
-            moduleResolution: "NodeNext",
-            strict: true,
-            noImplicitOverride: true,
-            noFallthroughCasesInSwitch: true,
-            noPropertyAccessFromIndexSignature: true,
-            noUncheckedIndexedAccess: true,
-            exactOptionalPropertyTypes: true,
-            esModuleInterop: true,
-            forceConsistentCasingInFileNames: true,
-            skipLibCheck: true,
-            declaration: true,
-            sourceMap: true,
-            composite: true,
-            incremental: true,
-            types: ["node"],
-            outDir: "dist",
-            rootDir: "src",
-            noEmitOnError: true
-          },
-          include: ["src/**/*.ts"]
-        },
-        null,
-        2
-      ) + "\n",
-    ".env.example":
-      "GITHUB_APP_ID=\nGITHUB_PRIVATE_KEY_PATH=./private-key.pem\nGITHUB_WEBHOOK_SECRET=\nDATABASE_URL=postgres://postgres:postgres@localhost:5432/octoforge\nHOST=127.0.0.1\nPORT=3000\nWEBHOOK_PATH=/webhooks/github\nLOG_LEVEL=info\n",
+    "package.json": JSON.stringify({
+      name,
+      private: true,
+      type: "module",
+      engines: { node: ">=24.0.0" },
+      scripts: {
+        dev: "node --env-file-if-exists=.env --import tsx src/index.ts",
+        build: "tsc -b",
+        start: "node --env-file-if-exists=.env dist/index.js",
+        typecheck: "tsc -b --pretty"
+      },
+      dependencies: {
+        "@octoforge/adapter-node": "^1.1.0",
+        "@octoforge/core": "^1.1.0",
+        "@octoforge/github": "^1.1.0",
+        "@octoforge/queue": "^1.1.0",
+        "@octoforge/webhooks": "^1.1.0"
+      },
+      devDependencies: { "@types/node": "^26.6.12", tsx: "^4.20.6", typescript: "^7.1.2" }
+    }, null, 2) + "\n",
+    "tsconfig.json": JSON.stringify({
+      compilerOptions: {
+        target: "ES2024", lib: ["ES2024"], module: "NodeNext", moduleResolution: "NodeNext",
+        strict: true, noImplicitOverride: true, noFallthroughCasesInSwitch: true,
+        noPropertyAccessFromIndexSignature: true, noUncheckedIndexedAccess: true,
+        exactOptionalPropertyTypes: true, esModuleInterop: true,
+        forceConsistentCasingInFileNames: true, skipLibCheck: true, declaration: true,
+        sourceMap: true, composite: true, incremental: true, types: ["node"],
+        outDir: "dist", rootDir: "src", noEmitOnError: true
+      },
+      include: ["src/**/*.ts"]
+    }, null, 2) + "\n",
+    ".env.example": "GITHUB_APP_ID=\nGITHUB_PRIVATE_KEY_PATH=./private-key.pem\nGITHUB_WEBHOOK_SECRET=\nDATABASE_URL=postgres://postgres:postgres@localhost:5432/octoforge\nHOST=127.0.0.1\nPORT=3000\nWEBHOOK_PATH=/webhooks/github\nLOG_LEVEL=info\n",
     ".gitignore": "node_modules/\ndist/\n.env\nprivate-key*.pem\n*.log\ncoverage/\n",
     ".github/octoforge.yml": "version: 1\nplugins: {}\n",
     "src/index.ts": `import { readFile } from "node:fs/promises";
@@ -161,9 +132,8 @@ try {
   logger.info("OctoForge app stopped");
 }
 `,
-    "README.md": `# ${name}\n\nA GitHub App built with OctoForge 1.0.0.\n\n## Requirements\n\n- Node.js 24 or newer\n- PostgreSQL 14 or newer\n- A GitHub App ID, private key and webhook secret\n\n## Run locally\n\n1. Create and install a GitHub App. Subscribe to Issues and grant Issues: write plus Metadata: read.\n2. Copy .env.example to .env and set all values.\n3. Place your GitHub App private key at the configured path.\n4. Start PostgreSQL (see the OctoForge repository's docker-compose.yml).\n5. Run npm install, npm run dev.\n6. Expose the local port through an HTTPS tunnel and set the App webhook URL to /webhooks/github.\n\nThis starter always uses PostgreSQL; it does not silently fall back to an in-memory queue. Webhook processing is at-least-once, so make handlers idempotent.\n`,
-    "SECURITY.md":
-      "# Security\n\nNever commit .env files, GitHub App private keys or webhook secrets. Use HTTPS ingress, least-privilege App permissions, database backups and a secret manager in production. Plugins run in-process with the App's privileges; load trusted code only. See the OctoForge security documentation.\n"
+    "README.md": `# ${name}\n\nA GitHub App built with OctoForge 1.1.0.\n\n## Requirements\n\n- Node.js 24 or newer\n- PostgreSQL 14 or newer\n- A GitHub App ID, private key and webhook secret\n\n## Run locally\n\n1. Create and install a GitHub App. Subscribe to Issues and grant Issues: write plus Metadata: read.\n2. Copy .env.example to .env and set all values.\n3. Place your GitHub App private key at the configured path.\n4. Start PostgreSQL (see the OctoForge repository's docker-compose.yml).\n5. Run npm install, npm run dev.\n6. Expose the local port through an HTTPS tunnel and set the App webhook URL to /webhooks/github.\n\nThis starter always uses PostgreSQL; it does not silently fall back to an in-memory queue. Webhook processing is at-least-once, so make handlers idempotent.\n`,
+    "SECURITY.md": "# Security\n\nNever commit .env files, GitHub App private keys or webhook secrets. Use HTTPS ingress, least-privilege App permissions, database backups and a secret manager in production. Plugins run in-process with the App's privileges; load trusted code only. See the OctoForge security documentation.\n"
   };
 
   try {
@@ -177,9 +147,7 @@ try {
     await rm(target, { recursive: true, force: true });
     throw error;
   }
-  process.stdout.write(
-    `Created ${name}.\nNext: cd ${name} && cp .env.example .env && npm install && npm run dev\n`
-  );
+  process.stdout.write(`Created ${name}.\nNext: cd ${name} && cp .env.example .env && npm install && npm run dev\n`);
 }
 
 async function doctor(): Promise<void> {
@@ -192,20 +160,15 @@ async function doctor(): Promise<void> {
   try {
     const parsed = new URL(process.env["DATABASE_URL"] ?? "");
     databaseUrlOk = parsed.protocol === "postgres:" || parsed.protocol === "postgresql:";
-  } catch {
-    databaseUrlOk = false;
-  }
+  } catch { databaseUrlOk = false; }
   let privateKeyOk = false;
   const privateKeyPath = process.env["GITHUB_PRIVATE_KEY_PATH"];
   if (privateKeyPath) {
     try {
       const pem = await readFile(resolve(process.cwd(), privateKeyPath), "utf8");
       const key = createPrivateKey(pem);
-      privateKeyOk =
-        key.asymmetricKeyType === "rsa" && (key.asymmetricKeyDetails?.modulusLength ?? 0) >= 2048;
-    } catch {
-      privateKeyOk = false;
-    }
+      privateKeyOk = key.asymmetricKeyType === "rsa" && (key.asymmetricKeyDetails?.modulusLength ?? 0) >= 2048;
+    } catch { privateKeyOk = false; }
   }
   const checks = [
     ["Node.js >=24", nodeOk],
@@ -214,8 +177,7 @@ async function doctor(): Promise<void> {
     ["GITHUB_WEBHOOK_SECRET is configured", webhookSecretOk],
     ["DATABASE_URL is a PostgreSQL URL", databaseUrlOk]
   ] as const;
-  for (const [name, ok] of checks)
-    process.stdout.write(`${ok ? "[ok]" : "[missing/invalid]"} ${name}\n`);
+  for (const [name, ok] of checks) process.stdout.write(`${ok ? "[ok]" : "[missing/invalid]"} ${name}\n`);
   if (checks.some(([, ok]) => !ok)) process.exitCode = 1;
 }
 
@@ -231,21 +193,13 @@ async function writeManifest(): Promise<void> {
     default_events: ["issues"]
   };
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, { flag: "wx" });
-  process.stdout.write(
-    `Wrote ${path}. Replace example.com URLs and review permissions before creating the App.\n`
-  );
+  process.stdout.write(`Wrote ${path}. Replace example.com URLs and review permissions before creating the App.\n`);
 }
 
 async function runDev(): Promise<void> {
   await new Promise<void>((resolvePromise, rejectPromise) => {
-    const child = spawn(
-      process.execPath,
-      ["--env-file-if-exists=.env", "--import", "tsx", "src/index.ts"],
-      { stdio: "inherit" }
-    );
-    const forward = (signal: NodeJS.Signals): void => {
-      if (!child.killed) child.kill(signal);
-    };
+    const child = spawn(process.execPath, ["--env-file-if-exists=.env", "--import", "tsx", "src/index.ts"], { stdio: "inherit" });
+    const forward = (signal: NodeJS.Signals): void => { if (!child.killed) child.kill(signal); };
     const onSigint = (): void => forward("SIGINT");
     const onSigterm = (): void => forward("SIGTERM");
     process.once("SIGINT", onSigint);
@@ -262,40 +216,18 @@ async function runDev(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  try {
-    process.loadEnvFile(".env");
-  } catch (error) {
-    if (!isErrno(error, "ENOENT")) throw error;
-  }
+  try { process.loadEnvFile(".env"); }
+  catch (error) { if (!isErrno(error, "ENOENT")) throw error; }
   const [command, ...args] = process.argv.slice(2);
   switch (command) {
-    case "--help":
-    case "-h":
-    case undefined:
-      printHelp();
-      return;
-    case "--version":
-    case "-v":
-      process.stdout.write(`${VERSION}\n`);
-      return;
-    case "create":
-      if (!args[0]) throw new Error("Usage: octoforge create <name>");
-      await createProject(args[0]);
-      return;
-    case "doctor":
-      await doctor();
-      return;
-    case "manifest":
-      await writeManifest();
-      return;
-    case "dev":
-      await runDev();
-      return;
-    case "start":
-      await import(pathToFileURL(resolve(process.cwd(), "dist/index.js")).href);
-      return;
-    default:
-      throw new Error(`Unknown command: ${command}. Run octoforge --help.`);
+    case "--help": case "-h": case undefined: printHelp(); return;
+    case "--version": case "-v": process.stdout.write(`${VERSION}\n`); return;
+    case "create": if (!args[0]) throw new Error("Usage: octoforge create <name>"); await createProject(args[0]); return;
+    case "doctor": await doctor(); return;
+    case "manifest": await writeManifest(); return;
+    case "dev": await runDev(); return;
+    case "start": await import(pathToFileURL(resolve(process.cwd(), "dist/index.js")).href); return;
+    default: throw new Error(`Unknown command: ${command}. Run octoforge --help.`);
   }
 }
 

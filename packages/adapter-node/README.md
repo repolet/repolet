@@ -11,7 +11,7 @@ const server = createNodeServer({
   readinessCheck: async () => {
     await postgres.pool.query("SELECT 1");
     return true;
-  }
+  },
 });
 
 await listen(server, Number(process.env.PORT ?? 3000), process.env.HOST ?? "127.0.0.1");

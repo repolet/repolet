@@ -37,21 +37,14 @@ function sanitize(value: unknown, seen: WeakSet<object>, depth: number, key?: st
   if (key && SECRET_KEY.test(key)) return "[REDACTED]";
   if (typeof value === "string") return redactString(value);
   if (typeof value === "bigint") return value.toString();
-  if (
-    typeof value === "number" ||
-    typeof value === "boolean" ||
-    value === null ||
-    value === undefined
-  )
-    return value;
+  if (typeof value === "number" || typeof value === "boolean" || value === null || value === undefined) return value;
   if (value instanceof Error) return { name: value.name, message: redactString(value.message) };
   if (value instanceof Date) return value.toISOString();
   if (depth >= 5) return "[MaxDepth]";
   if (typeof value === "object") {
     if (seen.has(value)) return "[Circular]";
     seen.add(value);
-    if (Array.isArray(value))
-      return value.slice(0, 50).map((item) => sanitize(item, seen, depth + 1));
+    if (Array.isArray(value)) return value.slice(0, 50).map((item) => sanitize(item, seen, depth + 1));
     const result = Object.create(null) as Record<string, unknown>;
     for (const [childKey, childValue] of Object.entries(value).slice(0, 100)) {
       result[childKey] = sanitize(childValue, seen, depth + 1, childKey);
@@ -61,35 +54,17 @@ function sanitize(value: unknown, seen: WeakSet<object>, depth: number, key?: st
   return String(value);
 }
 
-export function createConsoleLogger(
-  level: "debug" | "info" | "warn" | "error" = "info",
-  bindings: LogFields = {}
-): Logger {
+export function createConsoleLogger(level: "debug" | "info" | "warn" | "error" = "info", bindings: LogFields = {}): Logger {
   const levels = ["debug", "info", "warn", "error"] as const;
   const threshold = levels.indexOf(level);
-  const write = (
-    method: (value: string) => void,
-    name: (typeof levels)[number],
-    message: string,
-    fields: LogFields = {}
-  ): void => {
+  const write = (method: (value: string) => void, name: typeof levels[number], message: string, fields: LogFields = {}): void => {
     if (levels.indexOf(name) < threshold) return;
     try {
       const seen = new WeakSet<object>();
-      const record = sanitize(
-        { ...bindings, ...fields, time: new Date().toISOString(), level: name, message },
-        seen,
-        0
-      );
+      const record = sanitize({ ...bindings, ...fields, time: new Date().toISOString(), level: name, message }, seen, 0);
       method(JSON.stringify(record));
     } catch {
-      method(
-        JSON.stringify({
-          time: new Date().toISOString(),
-          level: name,
-          message: "Logger serialization failed"
-        })
-      );
+      method(JSON.stringify({ time: new Date().toISOString(), level: name, message: "Logger serialization failed" }));
     }
   };
   return {

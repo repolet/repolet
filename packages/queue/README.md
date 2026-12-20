@@ -12,7 +12,7 @@ const worker = createWorker({
   queue,
   receive: (envelope) => app.receive(envelope),
   concurrency: 4,
-  maxAttempts: 8
+  maxAttempts: 8,
 });
 await worker.run(abortController.signal);
 ```

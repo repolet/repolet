@@ -25,19 +25,10 @@ describe("Node HTTP adapter", () => {
     const secret = "unit-test-secret";
     const receiver = createWebhookReceiver({
       secret,
-      queue: {
-        async enqueue(envelope) {
-          accepted.push(envelope);
-          return true;
-        }
-      }
+      queue: { async enqueue(envelope) { accepted.push(envelope); return true; } }
     });
     const baseUrl = await start({ receiver });
-    const body = JSON.stringify({
-      action: "opened",
-      installation: { id: 42 },
-      repository: { id: 7 }
-    });
+    const body = JSON.stringify({ action: "opened", installation: { id: 42 }, repository: { id: 7 } });
     const response = await fetch(`${baseUrl}/webhooks/github`, {
       method: "POST",
       headers: {
@@ -49,23 +40,13 @@ describe("Node HTTP adapter", () => {
       body
     });
     expect(response.status).toBe(202);
-    expect(await response.json()).toMatchObject({
-      status: "accepted",
-      deliveryId: "delivery-test-1"
-    });
+    expect(await response.json()).toMatchObject({ status: "accepted", deliveryId: "delivery-test-1" });
     expect(accepted).toHaveLength(1);
     expect(accepted[0]?.eventName).toBe("issues.opened");
   });
 
   it("rejects non-JSON content types", async () => {
-    const receiver = createWebhookReceiver({
-      secret: "secret",
-      queue: {
-        async enqueue() {
-          return true;
-        }
-      }
-    });
+    const receiver = createWebhookReceiver({ secret: "secret", queue: { async enqueue() { return true; } } });
     const baseUrl = await start({ receiver });
     const response = await fetch(`${baseUrl}/webhooks/github`, {
       method: "POST",
@@ -76,14 +57,7 @@ describe("Node HTTP adapter", () => {
   });
 
   it("exposes liveness and dependency-backed readiness", async () => {
-    const receiver = createWebhookReceiver({
-      secret: "secret",
-      queue: {
-        async enqueue() {
-          return true;
-        }
-      }
-    });
+    const receiver = createWebhookReceiver({ secret: "secret", queue: { async enqueue() { return true; } } });
     const baseUrl = await start({ receiver, readinessCheck: () => false });
     expect((await fetch(`${baseUrl}/healthz`)).status).toBe(200);
     expect((await fetch(`${baseUrl}/readyz`)).status).toBe(503);

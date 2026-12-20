@@ -1,6 +1,6 @@
 {
   "name": "@octoforge/example-hello-world",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,7 +18,8 @@
     "@octoforge/queue": "workspace:*",
     "@octoforge/webhooks": "workspace:*",
     "@octoforge/config": "workspace:*",
-    "@octoforge/plugin-auto-label": "workspace:*"
+    "@octoforge/plugin-auto-label": "workspace:*",
+    "@octoforge/plugin-pr-title": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.20.6",

@@ -1,6 +1,6 @@
 {
   "name": "@octoforge/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dependency-light typed runtime for GitHub App automations",
   "license": "MIT",
   "type": "module",

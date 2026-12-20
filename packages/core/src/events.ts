@@ -44,137 +44,35 @@ export interface GenericGitHubPayload extends Record<string, unknown> {
 }
 
 export interface GitHubEventPayloadMap {
-  "issues.opened": {
-    action: "opened";
-    issue: GitHubIssue;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "issues.edited": {
-    action: "edited";
-    issue: GitHubIssue;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "issues.closed": {
-    action: "closed";
-    issue: GitHubIssue;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "issues.reopened": {
-    action: "reopened";
-    issue: GitHubIssue;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "issues.labeled": {
-    action: "labeled";
-    issue: GitHubIssue;
-    label: { name: string };
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "pull_request.opened": {
-    action: "opened";
-    pull_request: GitHubPullRequest;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "pull_request.synchronize": {
-    action: "synchronize";
-    pull_request: GitHubPullRequest;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "pull_request.closed": {
-    action: "closed";
-    pull_request: GitHubPullRequest;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "pull_request.reopened": {
-    action: "reopened";
-    pull_request: GitHubPullRequest;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "pull_request_review.submitted": GenericGitHubPayload & {
-    action: "submitted";
-    review: Record<string, unknown>;
-  };
-  "pull_request_review_comment.created": GenericGitHubPayload & {
-    action: "created";
-    comment: Record<string, unknown>;
-  };
-  "issue_comment.created": {
-    action: "created";
-    issue: GitHubIssue | GitHubPullRequest;
-    comment: { id: number; body: string; user: GitHubUser };
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "release.published": {
-    action: "published";
-    release: { id: number; tag_name: string; name: string | null };
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
-  "check_run.completed": GenericGitHubPayload & {
-    action: "completed";
-    check_run: Record<string, unknown>;
-  };
-  "check_suite.completed": GenericGitHubPayload & {
-    action: "completed";
-    check_suite: Record<string, unknown>;
-  };
-  "workflow_run.completed": GenericGitHubPayload & {
-    action: "completed";
-    workflow_run: Record<string, unknown>;
-  };
-  "workflow_job.completed": GenericGitHubPayload & {
-    action: "completed";
-    workflow_job: Record<string, unknown>;
-  };
-  "deployment.created": GenericGitHubPayload & {
-    action: "created";
-    deployment: Record<string, unknown>;
-  };
-  "deployment_status.created": GenericGitHubPayload & {
-    action: "created";
-    deployment_status: Record<string, unknown>;
-  };
-  "discussion.created": GenericGitHubPayload & {
-    action: "created";
-    discussion: Record<string, unknown>;
-  };
-  "discussion_comment.created": GenericGitHubPayload & {
-    action: "created";
-    comment: Record<string, unknown>;
-  };
-  "installation.created": {
-    action: "created";
-    installation: GitHubInstallation;
-    repositories?: GitHubRepository[];
-  };
+  "issues.opened": { action: "opened"; issue: GitHubIssue; repository: GitHubRepository; installation?: GitHubInstallation };
+  "issues.edited": { action: "edited"; issue: GitHubIssue; repository: GitHubRepository; installation?: GitHubInstallation };
+  "issues.closed": { action: "closed"; issue: GitHubIssue; repository: GitHubRepository; installation?: GitHubInstallation };
+  "issues.reopened": { action: "reopened"; issue: GitHubIssue; repository: GitHubRepository; installation?: GitHubInstallation };
+  "issues.labeled": { action: "labeled"; issue: GitHubIssue; label: { name: string }; repository: GitHubRepository; installation?: GitHubInstallation };
+  "pull_request.edited": { action: "edited"; changes?: Record<string, unknown>; pull_request: GitHubPullRequest; repository: GitHubRepository; installation?: GitHubInstallation };
+  "pull_request.opened": { action: "opened"; pull_request: GitHubPullRequest; repository: GitHubRepository; installation?: GitHubInstallation };
+  "pull_request.synchronize": { action: "synchronize"; pull_request: GitHubPullRequest; repository: GitHubRepository; installation?: GitHubInstallation };
+  "pull_request.closed": { action: "closed"; pull_request: GitHubPullRequest; repository: GitHubRepository; installation?: GitHubInstallation };
+  "pull_request.reopened": { action: "reopened"; pull_request: GitHubPullRequest; repository: GitHubRepository; installation?: GitHubInstallation };
+  "pull_request_review.submitted": GenericGitHubPayload & { action: "submitted"; review: Record<string, unknown> };
+  "pull_request_review_comment.created": GenericGitHubPayload & { action: "created"; comment: Record<string, unknown> };
+  "issue_comment.created": { action: "created"; issue: GitHubIssue | GitHubPullRequest; comment: { id: number; body: string; user: GitHubUser }; repository: GitHubRepository; installation?: GitHubInstallation };
+  "release.published": { action: "published"; release: { id: number; tag_name: string; name: string | null }; repository: GitHubRepository; installation?: GitHubInstallation };
+  "check_run.completed": GenericGitHubPayload & { action: "completed"; check_run: Record<string, unknown> };
+  "check_suite.completed": GenericGitHubPayload & { action: "completed"; check_suite: Record<string, unknown> };
+  "workflow_run.completed": GenericGitHubPayload & { action: "completed"; workflow_run: Record<string, unknown> };
+  "workflow_job.completed": GenericGitHubPayload & { action: "completed"; workflow_job: Record<string, unknown> };
+  "deployment.created": GenericGitHubPayload & { action: "created"; deployment: Record<string, unknown> };
+  "deployment_status.created": GenericGitHubPayload & { action: "created"; deployment_status: Record<string, unknown> };
+  "discussion.created": GenericGitHubPayload & { action: "created"; discussion: Record<string, unknown> };
+  "discussion_comment.created": GenericGitHubPayload & { action: "created"; comment: Record<string, unknown> };
+  "installation.created": { action: "created"; installation: GitHubInstallation; repositories?: GitHubRepository[] };
   "installation.deleted": { action: "deleted"; installation: GitHubInstallation };
-  "installation_repositories.added": GenericGitHubPayload & {
-    action: "added";
-    repositories_added: GitHubRepository[];
-  };
-  "installation_repositories.removed": GenericGitHubPayload & {
-    action: "removed";
-    repositories_removed: GitHubRepository[];
-  };
+  "installation_repositories.added": GenericGitHubPayload & { action: "added"; repositories_added: GitHubRepository[] };
+  "installation_repositories.removed": GenericGitHubPayload & { action: "removed"; repositories_removed: GitHubRepository[] };
   "repository.created": GenericGitHubPayload & { action: "created"; repository: GitHubRepository };
   "repository.deleted": GenericGitHubPayload & { action: "deleted"; repository: GitHubRepository };
-  push: {
-    ref: string;
-    before: string;
-    after: string;
-    repository: GitHubRepository;
-    installation?: GitHubInstallation;
-  };
+  push: { ref: string; before: string; after: string; repository: GitHubRepository; installation?: GitHubInstallation };
   create: GenericGitHubPayload & { ref: string; ref_type: "branch" | "tag" };
   delete: GenericGitHubPayload & { ref: string; ref_type: "branch" | "tag" };
   fork: GenericGitHubPayload & { forkee: GitHubRepository };
@@ -184,9 +82,7 @@ export interface GitHubEventPayloadMap {
 export type KnownEventName = keyof GitHubEventPayloadMap;
 /** Unknown/future GitHub events remain available with a generic payload fallback. */
 export type EventName = KnownEventName | (string & {});
-export type PayloadFor<E extends EventName> = E extends KnownEventName
-  ? GitHubEventPayloadMap[E]
-  : GenericGitHubPayload;
+export type PayloadFor<E extends EventName> = E extends KnownEventName ? GitHubEventPayloadMap[E] : GenericGitHubPayload;
 
 export interface EventEnvelope<P = unknown> {
   id: string;
@@ -207,8 +103,7 @@ export function normalizeEventName(eventHeader: string, payload: unknown): strin
 export function extractInstallationId(payload: unknown): number | undefined {
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return undefined;
   const installation = (payload as Record<string, unknown>)["installation"];
-  if (installation === null || typeof installation !== "object" || Array.isArray(installation))
-    return undefined;
+  if (installation === null || typeof installation !== "object" || Array.isArray(installation)) return undefined;
   const id = (installation as Record<string, unknown>)["id"];
   return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? id : undefined;
 }
@@ -216,8 +111,7 @@ export function extractInstallationId(payload: unknown): number | undefined {
 export function extractRepositoryId(payload: unknown): number | undefined {
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return undefined;
   const repository = (payload as Record<string, unknown>)["repository"];
-  if (repository === null || typeof repository !== "object" || Array.isArray(repository))
-    return undefined;
+  if (repository === null || typeof repository !== "object" || Array.isArray(repository)) return undefined;
   const id = (repository as Record<string, unknown>)["id"];
   return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? id : undefined;
 }

@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024"],
+    "lib": [
+      "ES2024"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -18,7 +20,9 @@
     "sourceMap": true,
     "composite": true,
     "incremental": true,
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "noEmitOnError": true,
     "verbatimModuleSyntax": true
   }

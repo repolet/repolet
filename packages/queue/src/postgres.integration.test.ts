@@ -5,15 +5,10 @@ import type { EventEnvelope } from "@octoforge/core";
 const connectionString = process.env["OCTOFORGE_TEST_DATABASE_URL"];
 if (connectionString) {
   let databaseName = "";
-  try {
-    databaseName = decodeURIComponent(new URL(connectionString).pathname.slice(1));
-  } catch {
-    throw new Error("OCTOFORGE_TEST_DATABASE_URL must be a valid PostgreSQL URL");
-  }
+  try { databaseName = decodeURIComponent(new URL(connectionString).pathname.slice(1)); }
+  catch { throw new Error("OCTOFORGE_TEST_DATABASE_URL must be a valid PostgreSQL URL"); }
   if (!/(^|[_-])test($|[_-])/i.test(databaseName)) {
-    throw new Error(
-      "OCTOFORGE_TEST_DATABASE_URL must target a disposable database whose name contains 'test'"
-    );
+    throw new Error("OCTOFORGE_TEST_DATABASE_URL must target a disposable database whose name contains 'test'");
   }
 }
 const integration = describe.skipIf(!connectionString);
@@ -61,12 +56,7 @@ integration("PostgresQueue integration (disposable database required)", () => {
     expect(job?.attempts).toBe(1);
     await db().ack(envelope.id, "integration-worker");
     expect(await db().claim("integration-worker-2", 30_000)).toBeNull();
-    expect(await db().getStats()).toMatchObject({
-      completed: 1,
-      pending: 0,
-      processing: 0,
-      dead: 0
-    });
+    expect(await db().getStats()).toMatchObject({ completed: 1, pending: 0, processing: 0, dead: 0 });
   });
 
   it("rejects expired leases and allows another worker to reclaim", async () => {
@@ -111,12 +101,7 @@ integration("PostgresQueue integration (disposable database required)", () => {
       limit: 10
     });
     expect(removed).toBe(1);
-    expect(await db().getStats()).toMatchObject({
-      completed: 0,
-      pending: 0,
-      processing: 0,
-      dead: 0
-    });
+    expect(await db().getStats()).toMatchObject({ completed: 0, pending: 0, processing: 0, dead: 0 });
   });
 
   it("retains dead-letter deliveries based on the time they became terminal", async () => {

@@ -10,7 +10,7 @@ const queue = createPostgresQueue(process.env.DATABASE_URL!);
 await queue.migrate();
 const receiver = createWebhookReceiver({
   secret: process.env.GITHUB_WEBHOOK_SECRET!,
-  queue
+  queue,
 });
 ```
 

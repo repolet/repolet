@@ -47,8 +47,8 @@ Queue migrations are shipped in `@octoforge/queue/sql`. Keep them immutable afte
 
 1. Set the App webhook URL to the public HTTPS endpoint plus `WEBHOOK_PATH`.
 2. Set a high-entropy random webhook secret.
-3. Subscribe to the events returned by `app.requiredWebhookEvents`. The bundled auto-label plugin needs both `issues` and `pull_request` events.
-4. Grant permissions returned by `app.requiredPermissions` plus any required base permissions such as Metadata read.
+3. Subscribe to the events returned by `app.requiredWebhookEvents`. The example registers auto-label (needs `issues` and `pull_request`), PR-title validation (needs `pull_request`) and an installation-deletion cache eviction handler (needs `installation`).
+4. Grant permissions returned by `app.requiredPermissions` plus any required base permissions such as Metadata read. With both bundled plugins enabled, this includes `Issues: write`, `Pull requests: write` and `Checks: write`.
 5. Install the App on only the target repositories.
 
 The framework does not use the GitHub App Manifest flow to create the App automatically. `octoforge manifest` writes an editable manifest template only. Review its event subscriptions and permissions against the handlers you actually enable.
@@ -85,6 +85,7 @@ The process should stop accepting new webhook requests, stop new queue claims, a
 ## Container
 
 `examples/hello-world/Dockerfile` demonstrates a monorepo-aware multi-stage build. Use a non-root runtime user, read-only filesystem where feasible, external secrets and an orchestrator-managed PostgreSQL service. Never include `.env` or PEM files in the build context.
+
 
 ## PostgreSQL integration test safety
 

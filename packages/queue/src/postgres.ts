@@ -20,29 +20,15 @@ export class PostgresQueue implements DeliveryQueue {
   public readonly pool: Pool;
 
   constructor(config: PoolConfig | string, options: PostgresQueueOptions = {}) {
-    this.pool = new Pool(
-      typeof config === "string"
-        ? {
-            connectionString: config,
-            max: 10,
-            connectionTimeoutMillis: 5_000,
-            idleTimeoutMillis: 30_000
-          }
-        : { max: 10, connectionTimeoutMillis: 5_000, idleTimeoutMillis: 30_000, ...config }
-    );
+    this.pool = new Pool(typeof config === "string"
+      ? { connectionString: config, max: 10, connectionTimeoutMillis: 5_000, idleTimeoutMillis: 30_000 }
+      : { max: 10, connectionTimeoutMillis: 5_000, idleTimeoutMillis: 30_000, ...config });
     this.pool.on("error", (error) => {
       if (options.onPoolError) {
-        try {
-          options.onPoolError(error);
-        } catch {
-          process.emitWarning("PostgreSQL pool error handler threw", {
-            code: "OCTOFORGE_PG_ERROR_HANDLER"
-          });
-        }
+        try { options.onPoolError(error); }
+        catch { process.emitWarning("PostgreSQL pool error handler threw", { code: "OCTOFORGE_PG_ERROR_HANDLER" }); }
       } else {
-        process.emitWarning(`PostgreSQL idle client error: ${error.name}`, {
-          code: "OCTOFORGE_PG_IDLE_CLIENT_ERROR"
-        });
+        process.emitWarning(`PostgreSQL idle client error: ${error.name}`, { code: "OCTOFORGE_PG_IDLE_CLIENT_ERROR" });
       }
     });
   }
@@ -65,9 +51,10 @@ export class PostgresQueue implements DeliveryQueue {
         const migrationUrl = new URL(`../sql/${migrationName}`, import.meta.url);
         const sql = await readFile(fileURLToPath(migrationUrl), "utf8");
         await client.query(sql);
-        await client.query("INSERT INTO octoforge_schema_migrations (migration_name) VALUES ($1)", [
-          migrationName
-        ]);
+        await client.query(
+          "INSERT INTO octoforge_schema_migrations (migration_name) VALUES ($1)",
+          [migrationName]
+        );
       }
       await client.query("COMMIT");
     } catch (error) {
@@ -88,25 +75,15 @@ export class PostgresQueue implements DeliveryQueue {
        SET status = 'pending', attempts = 0, available_at = NOW(), locked_by = NULL,
            locked_until = NULL, last_error = NULL, processed_at = NULL
        WHERE octoforge_deliveries.status = 'dead'`,
-      [
-        envelope.id,
-        envelope.eventName,
-        envelope.installationId ?? null,
-        envelope.repositoryId ?? null,
-        JSON.stringify(envelope),
-        envelope.receivedAt
-      ]
+      [envelope.id, envelope.eventName, envelope.installationId ?? null, envelope.repositoryId ?? null, JSON.stringify(envelope), envelope.receivedAt]
     );
     return result.rowCount === 1;
   }
 
   async claim(workerId: string, leaseMs: number, maxAttempts = 8): Promise<QueuedDelivery | null> {
-    if (!workerId || workerId.length > 200)
-      throw new TypeError("workerId must contain 1-200 characters");
-    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647)
-      throw new TypeError("leaseMs must be a positive integer");
-    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0 || maxAttempts > 2_147_483_647)
-      throw new TypeError("maxAttempts must be a positive integer");
+    if (!workerId || workerId.length > 200) throw new TypeError("workerId must contain 1-200 characters");
+    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647) throw new TypeError("leaseMs must be a positive integer");
+    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0 || maxAttempts > 2_147_483_647) throw new TypeError("maxAttempts must be a positive integer");
     await this.pool.query(
       `UPDATE octoforge_deliveries
        SET status = 'dead', processed_at = NOW(), locked_by = NULL, locked_until = NULL,
@@ -146,15 +123,11 @@ export class PostgresQueue implements DeliveryQueue {
        WHERE delivery_id = $1 AND status = 'processing' AND locked_by = $2 AND locked_until > NOW()`,
       [deliveryId, workerId]
     );
-    if (result.rowCount !== 1)
-      throw new Error(
-        `Cannot acknowledge delivery ${deliveryId}: worker lease is not owned or has expired`
-      );
+    if (result.rowCount !== 1) throw new Error(`Cannot acknowledge delivery ${deliveryId}: worker lease is not owned or has expired`);
   }
 
   async renewLease(deliveryId: string, workerId: string, leaseMs: number): Promise<boolean> {
-    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647)
-      throw new TypeError("leaseMs must be a positive integer");
+    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647) throw new TypeError("leaseMs must be a positive integer");
     if (!deliveryId || !workerId) throw new TypeError("deliveryId and workerId are required");
     const result = await this.pool.query(
       `UPDATE octoforge_deliveries
@@ -165,19 +138,11 @@ export class PostgresQueue implements DeliveryQueue {
     return result.rowCount === 1;
   }
 
-  async retry(
-    deliveryId: string,
-    workerId: string,
-    error: string,
-    delayMs: number,
-    maxAttempts: number
-  ): Promise<"retrying" | "dead"> {
+  async retry(deliveryId: string, workerId: string, error: string, delayMs: number, maxAttempts: number): Promise<"retrying" | "dead"> {
     if (!deliveryId || !workerId) throw new TypeError("deliveryId and workerId are required");
     if (typeof error !== "string") throw new TypeError("error must be a string");
-    if (!Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 2_147_483_647)
-      throw new TypeError("delayMs must be a non-negative integer");
-    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0)
-      throw new TypeError("maxAttempts must be a positive integer");
+    if (!Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 2_147_483_647) throw new TypeError("delayMs must be a non-negative integer");
+    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0) throw new TypeError("maxAttempts must be a positive integer");
     const result = await this.pool.query<{ status: "pending" | "dead" }>(
       `UPDATE octoforge_deliveries
        SET status = CASE WHEN attempts >= $5 THEN 'dead' ELSE 'pending' END,
@@ -189,10 +154,7 @@ export class PostgresQueue implements DeliveryQueue {
       [deliveryId, workerId, error.slice(0, 4_000), Math.max(0, delayMs), maxAttempts]
     );
     const row = result.rows[0];
-    if (!row)
-      throw new Error(
-        `Cannot retry delivery ${deliveryId}: worker lease is not owned or has expired`
-      );
+    if (!row) throw new Error(`Cannot retry delivery ${deliveryId}: worker lease is not owned or has expired`);
     return row.status === "dead" ? "dead" : "retrying";
   }
 
@@ -209,33 +171,23 @@ export class PostgresQueue implements DeliveryQueue {
   }
 
   async getStats(): Promise<Record<"pending" | "processing" | "completed" | "dead", number>> {
-    const result = await this.pool.query<{
-      status: "pending" | "processing" | "completed" | "dead";
-      count: string;
-    }>(`SELECT status, COUNT(*)::text AS count FROM octoforge_deliveries GROUP BY status`);
+    const result = await this.pool.query<{ status: "pending" | "processing" | "completed" | "dead"; count: string }>(
+      `SELECT status, COUNT(*)::text AS count FROM octoforge_deliveries GROUP BY status`
+    );
     const stats = { pending: 0, processing: 0, completed: 0, dead: 0 };
     for (const row of result.rows) stats[row.status] = Number(row.count);
     return stats;
   }
 
   /** Deletes old completed/dead rows in bounded batches; never removes active or pending work. */
-  async pruneTerminalDeliveries(options: {
-    completedBefore: Date;
-    deadBefore?: Date;
-    limit?: number;
-  }): Promise<number> {
-    if (
-      !(options.completedBefore instanceof Date) ||
-      !Number.isFinite(options.completedBefore.getTime())
-    ) {
+  async pruneTerminalDeliveries(options: { completedBefore: Date; deadBefore?: Date; limit?: number }): Promise<number> {
+    if (!(options.completedBefore instanceof Date) || !Number.isFinite(options.completedBefore.getTime())) {
       throw new TypeError("completedBefore must be a valid Date");
     }
     const deadBefore = options.deadBefore ?? options.completedBefore;
-    if (!(deadBefore instanceof Date) || !Number.isFinite(deadBefore.getTime()))
-      throw new TypeError("deadBefore must be a valid Date");
+    if (!(deadBefore instanceof Date) || !Number.isFinite(deadBefore.getTime())) throw new TypeError("deadBefore must be a valid Date");
     const limit = options.limit ?? 1_000;
-    if (!Number.isSafeInteger(limit) || limit <= 0 || limit > 10_000)
-      throw new TypeError("limit must be an integer between 1 and 10000");
+    if (!Number.isSafeInteger(limit) || limit <= 0 || limit > 10_000) throw new TypeError("limit must be an integer between 1 and 10000");
     const result = await this.pool.query(
       `WITH candidates AS (
          SELECT delivery_id FROM octoforge_deliveries
@@ -253,50 +205,27 @@ export class PostgresQueue implements DeliveryQueue {
     return result.rowCount ?? 0;
   }
 
-  async close(): Promise<void> {
-    await this.pool.end();
-  }
+  async close(): Promise<void> { await this.pool.end(); }
 }
 
-export function createPostgresQueue(
-  config: PoolConfig | string,
-  options: PostgresQueueOptions = {}
-): PostgresQueue {
+export function createPostgresQueue(config: PoolConfig | string, options: PostgresQueueOptions = {}): PostgresQueue {
   return new PostgresQueue(config, options);
 }
 
 function validateEnvelope(envelope: EventEnvelope): void {
   if (!envelope || typeof envelope !== "object") throw new TypeError("envelope must be an object");
-  if (
-    typeof envelope.id !== "string" ||
-    envelope.id.length < 1 ||
-    envelope.id.length > 200 ||
-    /[\u0000-\u001f\u007f]/.test(envelope.id)
-  ) {
+  if (typeof envelope.id !== "string" || envelope.id.length < 1 || envelope.id.length > 200 || /[\u0000-\u001f\u007f]/.test(envelope.id)) {
     throw new TypeError("delivery ID must contain 1-200 printable characters");
   }
-  if (
-    typeof envelope.eventName !== "string" ||
-    !/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$/.test(envelope.eventName)
-  ) {
+  if (typeof envelope.eventName !== "string" || !/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$/.test(envelope.eventName)) {
     throw new TypeError("eventName is invalid");
   }
-  if (
-    typeof envelope.receivedAt !== "string" ||
-    !Number.isFinite(Date.parse(envelope.receivedAt))
-  ) {
+  if (typeof envelope.receivedAt !== "string" || !Number.isFinite(Date.parse(envelope.receivedAt))) {
     throw new TypeError("receivedAt must be a valid timestamp");
   }
-  for (const [name, value] of [
-    ["installationId", envelope.installationId],
-    ["repositoryId", envelope.repositoryId]
-  ] as const) {
-    if (value !== undefined && (!Number.isSafeInteger(value) || value <= 0))
-      throw new TypeError(`${name} must be a positive safe integer`);
+  for (const [name, value] of [["installationId", envelope.installationId], ["repositoryId", envelope.repositoryId]] as const) {
+    if (value !== undefined && (!Number.isSafeInteger(value) || value <= 0)) throw new TypeError(`${name} must be a positive safe integer`);
   }
-  try {
-    JSON.stringify(envelope);
-  } catch (error) {
-    throw new TypeError("envelope must be JSON serializable", { cause: error });
-  }
+  try { JSON.stringify(envelope); }
+  catch (error) { throw new TypeError("envelope must be JSON serializable", { cause: error }); }
 }

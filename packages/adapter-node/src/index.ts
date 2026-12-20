@@ -5,10 +5,7 @@ import type { WebhookHeaders } from "@octoforge/webhooks";
 import { WebhookError } from "@octoforge/webhooks";
 
 export interface WebhookReceiver {
-  receive(
-    rawBody: Uint8Array,
-    headers: WebhookHeaders
-  ): Promise<{ statusCode: number; status: string; deliveryId: string }>;
+  receive(rawBody: Uint8Array, headers: WebhookHeaders): Promise<{ statusCode: number; status: string; deliveryId: string }>;
 }
 
 export interface NodeAdapterOptions {
@@ -42,11 +39,7 @@ async function readBody(request: IncomingMessage, limit: number): Promise<Uint8A
   return Buffer.concat(chunks, size);
 }
 
-function sendJson(
-  response: ServerResponse,
-  statusCode: number,
-  body: Record<string, unknown>
-): void {
+function sendJson(response: ServerResponse, statusCode: number, body: Record<string, unknown>): void {
   response.writeHead(statusCode, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
@@ -62,25 +55,17 @@ export function createNodeServer(options: NodeAdapterOptions): Server {
   const requestTimeoutMs = options.requestTimeoutMs ?? 30_000;
   const headersTimeoutMs = options.headersTimeoutMs ?? 10_000;
   const keepAliveTimeoutMs = options.keepAliveTimeoutMs ?? 5_000;
-  for (const [name, value] of Object.entries({
-    requestTimeoutMs,
-    headersTimeoutMs,
-    keepAliveTimeoutMs
-  })) {
-    if (!Number.isSafeInteger(value) || value <= 0)
-      throw new TypeError(`${name} must be a positive integer`);
+  for (const [name, value] of Object.entries({ requestTimeoutMs, headersTimeoutMs, keepAliveTimeoutMs })) {
+    if (!Number.isSafeInteger(value) || value <= 0) throw new TypeError(`${name} must be a positive integer`);
   }
-  if (headersTimeoutMs > requestTimeoutMs)
-    throw new TypeError("headersTimeoutMs must not exceed requestTimeoutMs");
+  if (headersTimeoutMs > requestTimeoutMs) throw new TypeError("headersTimeoutMs must not exceed requestTimeoutMs");
   if (!webhookPath.startsWith("/")) throw new TypeError("webhookPath must be an absolute URL path");
-  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0)
-    throw new TypeError("maxBodyBytes must be a positive integer");
+  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) throw new TypeError("maxBodyBytes must be a positive integer");
 
   const server = createServer(async (request, response) => {
     let pathname: string;
-    try {
-      pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-    } catch {
+    try { pathname = new URL(request.url ?? "/", "http://localhost").pathname; }
+    catch {
       sendJson(response, 400, { error: "invalid_request_target" });
       return;
     }
@@ -93,9 +78,7 @@ export function createNodeServer(options: NodeAdapterOptions): Server {
         const ready = await (options.readinessCheck?.() ?? true);
         sendJson(response, ready ? 200 : 503, { status: ready ? "ready" : "not_ready" });
       } catch (error) {
-        logger.warn("Readiness check failed", {
-          errorName: error instanceof Error ? error.name : "UnknownError"
-        });
+        logger.warn("Readiness check failed", { errorName: error instanceof Error ? error.name : "UnknownError" });
         sendJson(response, 503, { status: "not_ready" });
       }
       return;
@@ -123,18 +106,13 @@ export function createNodeServer(options: NodeAdapterOptions): Server {
         ...(event ? { "x-github-event": event } : {}),
         ...(delivery ? { "x-github-delivery": delivery } : {})
       });
-      sendJson(response, result.statusCode, {
-        status: result.status,
-        deliveryId: result.deliveryId
-      });
+      sendJson(response, result.statusCode, { status: result.status, deliveryId: result.deliveryId });
     } catch (error) {
       if (response.destroyed) return;
       const statusCode = error instanceof WebhookError ? error.statusCode : 500;
       const message = error instanceof Error ? error.message : "Internal server error";
       if (statusCode >= 500) {
-        logger.error("Webhook request failed", {
-          errorName: error instanceof Error ? error.name : "UnknownError"
-        });
+        logger.error("Webhook request failed", { errorName: error instanceof Error ? error.name : "UnknownError" });
       }
       sendJson(response, statusCode, { error: statusCode >= 500 ? "internal_error" : message });
     }
@@ -147,19 +125,11 @@ export function createNodeServer(options: NodeAdapterOptions): Server {
 }
 
 export function listen(server: Server, port: number, host = "127.0.0.1"): Promise<void> {
-  if (!Number.isSafeInteger(port) || port < 0 || port > 65_535)
-    throw new TypeError("port must be an integer between 0 and 65535");
-  if (typeof host !== "string" || host.length === 0)
-    throw new TypeError("host must be a non-empty string");
+  if (!Number.isSafeInteger(port) || port < 0 || port > 65_535) throw new TypeError("port must be an integer between 0 and 65535");
+  if (typeof host !== "string" || host.length === 0) throw new TypeError("host must be a non-empty string");
   return new Promise((resolve, reject) => {
-    const onError = (error: Error): void => {
-      server.off("listening", onListening);
-      reject(error);
-    };
-    const onListening = (): void => {
-      server.off("error", onError);
-      resolve();
-    };
+    const onError = (error: Error): void => { server.off("listening", onListening); reject(error); };
+    const onListening = (): void => { server.off("error", onError); resolve(); };
     server.once("error", onError);
     server.once("listening", onListening);
     server.listen(port, host);
@@ -168,10 +138,7 @@ export function listen(server: Server, port: number, host = "127.0.0.1"): Promis
 
 export function closeServer(server: Server): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (!server.listening) {
-      resolve();
-      return;
-    }
-    server.close((error) => (error ? reject(error) : resolve()));
+    if (!server.listening) { resolve(); return; }
+    server.close((error) => error ? reject(error) : resolve());
   });
 }

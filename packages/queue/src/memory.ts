@@ -28,10 +28,8 @@ export class InMemoryQueue implements DeliveryQueue {
   constructor(options: InMemoryQueueOptions = {}) {
     this.maxEntries = options.maxEntries ?? 10_000;
     this.retentionMs = options.retentionMs ?? 60 * 60 * 1_000;
-    if (!Number.isSafeInteger(this.maxEntries) || this.maxEntries <= 0)
-      throw new TypeError("maxEntries must be a positive integer");
-    if (!Number.isSafeInteger(this.retentionMs) || this.retentionMs <= 0)
-      throw new TypeError("retentionMs must be a positive integer");
+    if (!Number.isSafeInteger(this.maxEntries) || this.maxEntries <= 0) throw new TypeError("maxEntries must be a positive integer");
+    if (!Number.isSafeInteger(this.retentionMs) || this.retentionMs <= 0) throw new TypeError("retentionMs must be a positive integer");
   }
 
   async enqueue(envelope: EventEnvelope): Promise<boolean> {
@@ -47,29 +45,19 @@ export class InMemoryQueue implements DeliveryQueue {
       return true;
     }
     this.prune();
-    if (this.rows.size >= this.maxEntries)
-      throw new Error("In-memory queue is full; use a durable queue for production");
-    this.rows.set(stableEnvelope.id, {
-      envelope: stableEnvelope,
-      status: "pending",
-      attempts: 0,
-      availableAt: Date.now()
-    });
+    if (this.rows.size >= this.maxEntries) throw new Error("In-memory queue is full; use a durable queue for production");
+    this.rows.set(stableEnvelope.id, { envelope: stableEnvelope, status: "pending", attempts: 0, availableAt: Date.now() });
     return true;
   }
 
   async claim(workerId: string, leaseMs: number, maxAttempts = 8): Promise<QueuedDelivery | null> {
-    if (!workerId || workerId.length > 200)
-      throw new TypeError("workerId must contain 1-200 characters");
-    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647)
-      throw new TypeError("leaseMs must be a positive integer");
-    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0 || maxAttempts > 2_147_483_647)
-      throw new TypeError("maxAttempts must be a positive integer");
+    if (!workerId || workerId.length > 200) throw new TypeError("workerId must contain 1-200 characters");
+    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647) throw new TypeError("leaseMs must be a positive integer");
+    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0 || maxAttempts > 2_147_483_647) throw new TypeError("maxAttempts must be a positive integer");
     const now = Date.now();
-    const eligible = [...this.rows.values()].filter(
-      (row) =>
-        (row.status === "pending" && row.availableAt <= now) ||
-        (row.status === "processing" && (row.lockedUntil ?? 0) <= now)
+    const eligible = [...this.rows.values()].filter((row) =>
+      (row.status === "pending" && row.availableAt <= now) ||
+      (row.status === "processing" && (row.lockedUntil ?? 0) <= now)
     );
     for (const row of eligible) {
       if (row.attempts >= maxAttempts) {
@@ -93,15 +81,8 @@ export class InMemoryQueue implements DeliveryQueue {
 
   async ack(deliveryId: string, workerId: string): Promise<void> {
     const row = this.rows.get(deliveryId);
-    if (
-      !row ||
-      row.status !== "processing" ||
-      row.lockedBy !== workerId ||
-      (row.lockedUntil ?? 0) <= Date.now()
-    ) {
-      throw new Error(
-        `Cannot acknowledge delivery ${deliveryId}: worker lease is not owned or has expired`
-      );
+    if (!row || row.status !== "processing" || row.lockedBy !== workerId || (row.lockedUntil ?? 0) <= Date.now()) {
+      throw new Error(`Cannot acknowledge delivery ${deliveryId}: worker lease is not owned or has expired`);
     }
     row.status = "completed";
     row.terminalAt = Date.now();
@@ -111,41 +92,19 @@ export class InMemoryQueue implements DeliveryQueue {
 
   async renewLease(deliveryId: string, workerId: string, leaseMs: number): Promise<boolean> {
     const row = this.rows.get(deliveryId);
-    if (
-      !row ||
-      row.status !== "processing" ||
-      row.lockedBy !== workerId ||
-      (row.lockedUntil ?? 0) <= Date.now()
-    )
-      return false;
-    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647)
-      throw new TypeError("leaseMs must be a positive integer");
+    if (!row || row.status !== "processing" || row.lockedBy !== workerId || (row.lockedUntil ?? 0) <= Date.now()) return false;
+    if (!Number.isSafeInteger(leaseMs) || leaseMs <= 0 || leaseMs > 2_147_483_647) throw new TypeError("leaseMs must be a positive integer");
     row.lockedUntil = Date.now() + leaseMs;
     return true;
   }
 
-  async retry(
-    deliveryId: string,
-    workerId: string,
-    error: string,
-    delayMs: number,
-    maxAttempts: number
-  ): Promise<"retrying" | "dead"> {
+  async retry(deliveryId: string, workerId: string, error: string, delayMs: number, maxAttempts: number): Promise<"retrying" | "dead"> {
     const row = this.rows.get(deliveryId);
-    if (
-      !row ||
-      row.status !== "processing" ||
-      row.lockedBy !== workerId ||
-      (row.lockedUntil ?? 0) <= Date.now()
-    ) {
-      throw new Error(
-        `Cannot retry delivery ${deliveryId}: worker lease is not owned or has expired`
-      );
+    if (!row || row.status !== "processing" || row.lockedBy !== workerId || (row.lockedUntil ?? 0) <= Date.now()) {
+      throw new Error(`Cannot retry delivery ${deliveryId}: worker lease is not owned or has expired`);
     }
-    if (!Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 2_147_483_647)
-      throw new TypeError("delayMs must be a non-negative integer");
-    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0)
-      throw new TypeError("maxAttempts must be a positive integer");
+    if (!Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 2_147_483_647) throw new TypeError("delayMs must be a non-negative integer");
+    if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0) throw new TypeError("maxAttempts must be a positive integer");
     if (typeof error !== "string") throw new TypeError("error must be a string");
     row.lastError = error.slice(0, 4_000);
     delete row.lockedBy;
@@ -172,12 +131,8 @@ export class InMemoryQueue implements DeliveryQueue {
     return true;
   }
 
-  get size(): number {
-    return this.rows.size;
-  }
-  getStatus(deliveryId: string): string | undefined {
-    return this.rows.get(deliveryId)?.status;
-  }
+  get size(): number { return this.rows.size; }
+  getStatus(deliveryId: string): string | undefined { return this.rows.get(deliveryId)?.status; }
 
   private prune(): void {
     const cutoff = Date.now() - this.retentionMs;
@@ -191,39 +146,21 @@ export class InMemoryQueue implements DeliveryQueue {
 
 function cloneEnvelope(envelope: EventEnvelope): EventEnvelope {
   if (!envelope || typeof envelope !== "object") throw new TypeError("envelope must be an object");
-  if (
-    typeof envelope.id !== "string" ||
-    envelope.id.length < 1 ||
-    envelope.id.length > 200 ||
-    /[\u0000-\u001f\u007f]/.test(envelope.id)
-  ) {
+  if (typeof envelope.id !== "string" || envelope.id.length < 1 || envelope.id.length > 200 || /[\u0000-\u001f\u007f]/.test(envelope.id)) {
     throw new TypeError("delivery ID must contain 1-200 printable characters");
   }
-  if (
-    typeof envelope.eventName !== "string" ||
-    !/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$/.test(envelope.eventName)
-  ) {
+  if (typeof envelope.eventName !== "string" || !/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$/.test(envelope.eventName)) {
     throw new TypeError("eventName is invalid");
   }
-  if (
-    typeof envelope.receivedAt !== "string" ||
-    !Number.isFinite(Date.parse(envelope.receivedAt))
-  ) {
+  if (typeof envelope.receivedAt !== "string" || !Number.isFinite(Date.parse(envelope.receivedAt))) {
     throw new TypeError("receivedAt must be a valid timestamp");
   }
-  for (const [name, value] of [
-    ["installationId", envelope.installationId],
-    ["repositoryId", envelope.repositoryId]
-  ] as const) {
-    if (value !== undefined && (!Number.isSafeInteger(value) || value <= 0))
-      throw new TypeError(`${name} must be a positive safe integer`);
+  for (const [name, value] of [["installationId", envelope.installationId], ["repositoryId", envelope.repositoryId]] as const) {
+    if (value !== undefined && (!Number.isSafeInteger(value) || value <= 0)) throw new TypeError(`${name} must be a positive safe integer`);
   }
   let serialized: string | undefined;
-  try {
-    serialized = JSON.stringify(envelope);
-  } catch (error) {
-    throw new TypeError("envelope must be JSON serializable", { cause: error });
-  }
+  try { serialized = JSON.stringify(envelope); }
+  catch (error) { throw new TypeError("envelope must be JSON serializable", { cause: error }); }
   if (!serialized) throw new TypeError("envelope must be JSON serializable");
   return JSON.parse(serialized) as EventEnvelope;
 }
