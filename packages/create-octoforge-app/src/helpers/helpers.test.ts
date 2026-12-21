@@ -35,7 +35,9 @@ describe("scaffoldProject", () => {
     const dir = await tempDir();
     const target = await scaffoldProject("demo-app", getBlueprint("bare")!, dir);
     expect(target).toBe(join(dir, "demo-app"));
-    const pkg = JSON.parse(await readFile(join(target, "package.json"), "utf8")) as { name: string };
+    const pkg = JSON.parse(await readFile(join(target, "package.json"), "utf8")) as {
+      name: string;
+    };
     expect(pkg.name).toBe("demo-app");
     await expect(stat(join(target, "src/index.ts"))).resolves.toBeTruthy();
     await expect(stat(join(target, ".github/octoforge.yml"))).resolves.toBeTruthy();
@@ -44,7 +46,9 @@ describe("scaffoldProject", () => {
   it("refuses to overwrite an existing directory", async () => {
     const dir = await tempDir();
     await scaffoldProject("demo-app", getBlueprint("bare")!, dir);
-    await expect(scaffoldProject("demo-app", getBlueprint("bare")!, dir)).rejects.toThrow("already exists");
+    await expect(scaffoldProject("demo-app", getBlueprint("bare")!, dir)).rejects.toThrow(
+      "already exists"
+    );
   });
 
   it("detects errno-coded errors", () => {

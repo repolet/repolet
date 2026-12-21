@@ -12,7 +12,7 @@ const worker = createWorker({
   queue,
   receive: (envelope) => app.receive(envelope),
   concurrency: 4,
-  maxAttempts: 8,
+  maxAttempts: 8
 });
 await worker.run(abortController.signal);
 ```
@@ -24,7 +24,6 @@ PostgreSQL claim uses `FOR UPDATE SKIP LOCKED`, expiring leases and guarded ackn
 **Delivery guarantee:** at-least-once. A process may perform an external side effect and crash before acknowledgement; handlers must be idempotent. The queue cannot make a GitHub REST side effect exactly-once.
 
 Node.js 24+. PostgreSQL 14+ for durable deployments. ESM only.
-
 
 ## Distributed processing and inspection
 

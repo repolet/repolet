@@ -5,7 +5,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@octoforge/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
-      "@octoforge/testing": fileURLToPath(new URL("./packages/testing/src/index.ts", import.meta.url))
+      "@octoforge/testing": fileURLToPath(
+        new URL("./packages/testing/src/index.ts", import.meta.url)
+      )
     }
   },
   test: {

@@ -33,7 +33,9 @@ function validateCredentials(credentials: GitHubAppCredentials): void {
   try {
     key = createPrivateKey(credentials.privateKey);
   } catch (error) {
-    throw new TypeError("GitHub App private key must be a valid PEM-encoded private key", { cause: error });
+    throw new TypeError("GitHub App private key must be a valid PEM-encoded private key", {
+      cause: error
+    });
   }
   if (key.asymmetricKeyType !== "rsa") {
     throw new TypeError("GitHub App private key must be an RSA private key");
@@ -43,13 +45,22 @@ function validateCredentials(credentials: GitHubAppCredentials): void {
   }
   if (credentials.baseUrl !== undefined) {
     let parsed: URL;
-    try { parsed = new URL(credentials.baseUrl); }
-    catch (error) { throw new TypeError("GitHub API baseUrl must be a valid URL", { cause: error }); }
-    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
+    try {
+      parsed = new URL(credentials.baseUrl);
+    } catch (error) {
+      throw new TypeError("GitHub API baseUrl must be a valid URL", { cause: error });
+    }
+    if (
+      parsed.protocol !== "https:" &&
+      parsed.hostname !== "localhost" &&
+      parsed.hostname !== "127.0.0.1"
+    ) {
       throw new TypeError("GitHub API baseUrl must use HTTPS unless targeting localhost");
     }
     if (parsed.username || parsed.password || parsed.search || parsed.hash) {
-      throw new TypeError("GitHub API baseUrl must not contain credentials, query parameters or fragments");
+      throw new TypeError(
+        "GitHub API baseUrl must not contain credentials, query parameters or fragments"
+      );
     }
   }
 }
@@ -78,7 +89,9 @@ export function createAppOctokit(credentials: GitHubAppCredentials): Octokit {
  * handles installation-token creation and refresh. Use evictInstallation after
  * `installation.deleted` to remove a cached client for a removed installation.
  */
-export function createInstallationClientFactory(options: InstallationClientFactoryOptions): InstallationClientFactory {
+export function createInstallationClientFactory(
+  options: InstallationClientFactoryOptions
+): InstallationClientFactory {
   validateCredentials(options);
   const clients = new Map<number, Octokit>();
   const maxCachedInstallations = options.maxCachedInstallations ?? 1_000;
@@ -106,15 +119,24 @@ export function createInstallationClientFactory(options: InstallationClientFacto
   }) as InstallationClientFactory;
 
   factory.evictInstallation = (installationId: number): boolean => clients.delete(installationId);
-  factory.clear = (): void => { clients.clear(); };
-  Object.defineProperty(factory, "cachedInstallations", { enumerable: true, get: () => clients.size });
+  factory.clear = (): void => {
+    clients.clear();
+  };
+  Object.defineProperty(factory, "cachedInstallations", {
+    enumerable: true,
+    get: () => clients.size
+  });
   return factory;
 }
 
 export type PermissionLevel = "read" | "write";
 export type PermissionSet = Readonly<Record<string, PermissionLevel>>;
 
-const permissionRank: Readonly<Record<PermissionLevel | "admin", number>> = { read: 1, write: 2, admin: 3 };
+const permissionRank: Readonly<Record<PermissionLevel | "admin", number>> = {
+  read: 1,
+  write: 2,
+  admin: 3
+};
 
 export interface PermissionCheckResult {
   ok: boolean;
@@ -122,12 +144,17 @@ export interface PermissionCheckResult {
 }
 
 /** Checks requested plugin permissions against a GitHub installation's granted permissions. */
-export function checkInstallationPermissions(required: PermissionSet, granted: Readonly<Record<string, string>>): PermissionCheckResult {
+export function checkInstallationPermissions(
+  required: PermissionSet,
+  granted: Readonly<Record<string, string>>
+): PermissionCheckResult {
   const missing: PermissionCheckResult["missing"] = [];
   for (const [permission, level] of Object.entries(required)) {
-    if (level !== "read" && level !== "write") throw new TypeError(`Unknown required permission level for ${permission}`);
+    if (level !== "read" && level !== "write")
+      throw new TypeError(`Unknown required permission level for ${permission}`);
     const actual = granted[permission];
-    const normalized = actual === "read" || actual === "write" || actual === "admin" ? actual : undefined;
+    const normalized =
+      actual === "read" || actual === "write" || actual === "admin" ? actual : undefined;
     if (!normalized || permissionRank[normalized] < permissionRank[level]) {
       missing.push({ permission, required: level, ...(actual ? { granted: actual } : {}) });
     }

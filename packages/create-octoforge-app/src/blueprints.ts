@@ -56,17 +56,19 @@ export const BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "bare",
     name: "Bare",
-    description: "Minimal webhook receiver, durable queue and worker with a logging handler. Start here and add your own logic.",
+    description:
+      "Minimal webhook receiver, durable queue and worker with a logging handler. Start here and add your own logic.",
     dependencies: {},
     pluginImports: "",
     registrations: "",
     handlers: LOG_HANDLER,
-    requiredPermissions: "{ issues: \"read\" }"
+    requiredPermissions: '{ issues: "read" }'
   },
   {
     id: "hello-world",
     name: "Hello World",
-    description: "The full getting-started app: auto-labels issues and pull requests, validates PR titles and posts a welcome comment.",
+    description:
+      "The full getting-started app: auto-labels issues and pull requests, validates PR titles and posts a welcome comment.",
     dependencies: {
       "@octoforge/plugin-auto-label": "^1.2.0",
       "@octoforge/plugin-pr-title": "^1.2.0"
@@ -76,31 +78,33 @@ import { prTitlePlugin } from "@octoforge/plugin-pr-title";`,
     registrations: `await app.register(autoLabelPlugin);
 await app.register(prTitlePlugin);`,
     handlers: WELCOME_HANDLER,
-    requiredPermissions: "{ issues: \"write\" }"
+    requiredPermissions: '{ issues: "write" }'
   },
   {
     id: "auto-label",
     name: "Auto Label",
-    description: "Labels new issues and pull requests from configurable title rules in .github/octoforge.yml.",
+    description:
+      "Labels new issues and pull requests from configurable title rules in .github/octoforge.yml.",
     dependencies: {
       "@octoforge/plugin-auto-label": "^1.2.0"
     },
     pluginImports: `import { autoLabelPlugin } from "@octoforge/plugin-auto-label";`,
     registrations: "await app.register(autoLabelPlugin);",
     handlers: "",
-    requiredPermissions: "{ issues: \"write\", pull_requests: \"write\" }"
+    requiredPermissions: '{ issues: "write", pull_requests: "write" }'
   },
   {
     id: "pr-title",
     name: "PR Title",
-    description: "Validates pull request titles against Conventional Commits and reports a GitHub Check Run.",
+    description:
+      "Validates pull request titles against Conventional Commits and reports a GitHub Check Run.",
     dependencies: {
       "@octoforge/plugin-pr-title": "^1.2.0"
     },
     pluginImports: `import { prTitlePlugin } from "@octoforge/plugin-pr-title";`,
     registrations: "await app.register(prTitlePlugin);",
     handlers: "",
-    requiredPermissions: "{ checks: \"write\" }"
+    requiredPermissions: '{ checks: "write" }'
   }
 ];
 
@@ -119,7 +123,8 @@ function collectTemplates(dir: string): Record<string, string> {
       const child = relative ? `${relative}/${entry.name}` : entry.name;
       const absolute = join(root, child);
       if (entry.isDirectory()) walk(child);
-      else if (entry.isFile() || statSync(absolute).isFile()) files[child] = readFileSync(absolute, "utf8");
+      else if (entry.isFile() || statSync(absolute).isFile())
+        files[child] = readFileSync(absolute, "utf8");
     }
   };
   walk("");
@@ -143,8 +148,14 @@ function templatesFor(dir: string): Record<string, string> {
 export function renderTemplate(source: string, context: Record<string, unknown>): string {
   return source.replace(
     /\{\{#if\s+(\w+)\}\}([\s\S]*?)\{\{\/if\}\}|\{\{\s*(\w+)\s*\}\}/g,
-    (match, condition: string | undefined, block: string | undefined, variable: string | undefined) => {
-      if (condition !== undefined) return context[condition] ? renderTemplate(block ?? "", context) : "";
+    (
+      match,
+      condition: string | undefined,
+      block: string | undefined,
+      variable: string | undefined
+    ) => {
+      if (condition !== undefined)
+        return context[condition] ? renderTemplate(block ?? "", context) : "";
       const value = context[variable ?? ""];
       return value === undefined || value === null ? "" : String(value);
     }
@@ -152,24 +163,31 @@ export function renderTemplate(source: string, context: Record<string, unknown>)
 }
 
 function packageJson(blueprint: Blueprint, projectName: string): string {
-  return `${JSON.stringify({
-    name: projectName,
-    private: true,
-    type: "module",
-    engines: { node: ">=24.0.0" },
-    scripts: {
-      dev: "node --env-file-if-exists=.env --import tsx src/index.ts",
-      build: "tsc -b",
-      start: "node --env-file-if-exists=.env dist/index.js",
-      typecheck: "tsc -b --pretty"
+  return `${JSON.stringify(
+    {
+      name: projectName,
+      private: true,
+      type: "module",
+      engines: { node: ">=24.0.0" },
+      scripts: {
+        dev: "node --env-file-if-exists=.env --import tsx src/index.ts",
+        build: "tsc -b",
+        start: "node --env-file-if-exists=.env dist/index.js",
+        typecheck: "tsc -b --pretty"
+      },
+      dependencies: { ...BASE_DEPENDENCIES, ...blueprint.dependencies },
+      devDependencies: { ...DEV_DEPENDENCIES }
     },
-    dependencies: { ...BASE_DEPENDENCIES, ...blueprint.dependencies },
-    devDependencies: { ...DEV_DEPENDENCIES }
-  }, null, 2)}\n`;
+    null,
+    2
+  )}\n`;
 }
 
 /** Returns every file the blueprint writes for a new project, keyed by relative path. */
-export function renderProjectFiles(blueprint: Blueprint, projectName: string): Record<string, string> {
+export function renderProjectFiles(
+  blueprint: Blueprint,
+  projectName: string
+): Record<string, string> {
   const registrations = blueprint.registrations.trim();
   const handlers = blueprint.handlers.trim();
   const pluginSection = [registrations, handlers].filter((part) => part.length > 0).join("\n\n");

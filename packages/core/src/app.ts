@@ -16,7 +16,9 @@ export interface EventContext<E extends EventName = EventName, TClient = unknown
   readonly log: Logger;
 }
 
-export type EventHandler<E extends EventName = EventName, TClient = unknown> = (context: EventContext<E, TClient>) => void | Promise<void>;
+export type EventHandler<E extends EventName = EventName, TClient = unknown> = (
+  context: EventContext<E, TClient>
+) => void | Promise<void>;
 export interface EventHandlerOptions<TClient = unknown> {
   /** Match only these GitHub action values. Useful with a base event such as `issues`. */
   actions?: readonly string[];
@@ -70,7 +72,9 @@ const PERMISSION_NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
 function validatePermissionSet(name: string, permissions: PermissionSet): void {
   for (const [permission, level] of Object.entries(permissions)) {
     if (!PERMISSION_NAME_PATTERN.test(permission) || (level !== "read" && level !== "write")) {
-      throw new PluginError(`"${name}" declares an invalid permission requirement for "${permission}"`);
+      throw new PluginError(
+        `"${name}" declares an invalid permission requirement for "${permission}"`
+      );
     }
   }
 }
@@ -96,7 +100,11 @@ export class Application<TClient = unknown> {
     }
   }
 
-  on<E extends EventName>(event: E, handler: EventHandler<E, TClient>, options: EventHandlerOptions<TClient> = {}): this {
+  on<E extends EventName>(
+    event: E,
+    handler: EventHandler<E, TClient>,
+    options: EventHandlerOptions<TClient> = {}
+  ): this {
     this.validateRegistrationEvent(event);
     this.validateHandlerOptions(event, options);
     this.handlers.push({
@@ -104,7 +112,13 @@ export class Application<TClient = unknown> {
       handler: handler as EventHandler<EventName, TClient>,
       options: Object.freeze({
         ...(options.actions ? { actions: Object.freeze([...options.actions]) } : {}),
-        ...(options.repositories ? { repositories: Object.freeze(options.repositories.map((name) => name.toLocaleLowerCase("en-US"))) } : {}),
+        ...(options.repositories
+          ? {
+              repositories: Object.freeze(
+                options.repositories.map((name) => name.toLocaleLowerCase("en-US"))
+              )
+            }
+          : {}),
         ...(options.predicate ? { predicate: options.predicate } : {})
       })
     });
@@ -139,13 +153,20 @@ export class Application<TClient = unknown> {
       throw new PluginError(`Invalid plugin name: ${typeof name === "string" ? name : "<empty>"}`);
     }
     if (this.pluginNames.has(name)) throw new PluginError(`Plugin already registered: ${name}`);
-    if (!Array.isArray(events) || events.length === 0 || events.some((event) => typeof event !== "string" || !EVENT_NAME_PATTERN.test(event))) {
+    if (
+      !Array.isArray(events) ||
+      events.length === 0 ||
+      events.some((event) => typeof event !== "string" || !EVENT_NAME_PATTERN.test(event))
+    ) {
       throw new PluginError(`Plugin "${name}" must declare at least one valid event`);
     }
-    if (new Set(events).size !== events.length) throw new PluginError(`Plugin "${name}" declares duplicate events`);
+    if (new Set(events).size !== events.length)
+      throw new PluginError(`Plugin "${name}" declares duplicate events`);
     validatePermissionSet(`plugin "${name}"`, manifest.permissions ?? {});
-    if (typeof plugin.setup !== "function") throw new PluginError(`Plugin "${name}" must provide a setup function`);
-    if (this.registrationScope) throw new PluginError("Nested or concurrent plugin registration is not supported");
+    if (typeof plugin.setup !== "function")
+      throw new PluginError(`Plugin "${name}" must provide a setup function`);
+    if (this.registrationScope)
+      throw new PluginError("Nested or concurrent plugin registration is not supported");
 
     const previousHandlerCount = this.handlers.length;
     const previousMiddlewareCount = this.middlewares.length;
@@ -154,11 +175,16 @@ export class Application<TClient = unknown> {
     this.registrationScope = { name, events: new Set(events) };
     try {
       await plugin.setup(this);
-      this.pluginManifests.set(name, Object.freeze({
-        ...manifest,
-        events: Object.freeze([...events]),
-        ...(manifest.permissions ? { permissions: Object.freeze({ ...manifest.permissions }) } : {})
-      }));
+      this.pluginManifests.set(
+        name,
+        Object.freeze({
+          ...manifest,
+          events: Object.freeze([...events]),
+          ...(manifest.permissions
+            ? { permissions: Object.freeze({ ...manifest.permissions }) }
+            : {})
+        })
+      );
       this.logger.info("Plugin registered", { plugin: name, events });
       return this;
     } catch (error) {
@@ -176,25 +202,44 @@ export class Application<TClient = unknown> {
   }
 
   async receive<P>(envelope: EventEnvelope<P>): Promise<void> {
-    if (!envelope || typeof envelope.id !== "string" || envelope.id.length === 0 || envelope.id.length > 200) {
+    if (
+      !envelope ||
+      typeof envelope.id !== "string" ||
+      envelope.id.length === 0 ||
+      envelope.id.length > 200
+    ) {
       throw new RuntimeError("Invalid event envelope delivery ID");
     }
     if (typeof envelope.eventName !== "string" || !EVENT_NAME_PATTERN.test(envelope.eventName)) {
       throw new RuntimeError("Invalid event envelope event name");
     }
-    if (typeof envelope.receivedAt !== "string" || !Number.isFinite(Date.parse(envelope.receivedAt))) {
+    if (
+      typeof envelope.receivedAt !== "string" ||
+      !Number.isFinite(Date.parse(envelope.receivedAt))
+    ) {
       throw new RuntimeError("Invalid event envelope receivedAt timestamp");
     }
-    if (envelope.installationId !== undefined && (!Number.isSafeInteger(envelope.installationId) || envelope.installationId <= 0)) {
+    if (
+      envelope.installationId !== undefined &&
+      (!Number.isSafeInteger(envelope.installationId) || envelope.installationId <= 0)
+    ) {
       throw new RuntimeError("Invalid event envelope installationId");
     }
-    if (envelope.repositoryId !== undefined && (!Number.isSafeInteger(envelope.repositoryId) || envelope.repositoryId <= 0)) {
+    if (
+      envelope.repositoryId !== undefined &&
+      (!Number.isSafeInteger(envelope.repositoryId) || envelope.repositoryId <= 0)
+    ) {
       throw new RuntimeError("Invalid event envelope repositoryId");
     }
 
-    const handlers = this.handlers.filter((registration) => eventSubscriptionMatches(registration.event, envelope.eventName));
+    const handlers = this.handlers.filter((registration) =>
+      eventSubscriptionMatches(registration.event, envelope.eventName)
+    );
     if (handlers.length === 0) {
-      this.logger.debug("No handlers registered for event", { event: envelope.eventName, deliveryId: envelope.id });
+      this.logger.debug("No handlers registered for event", {
+        event: envelope.eventName,
+        deliveryId: envelope.id
+      });
       return;
     }
 
@@ -215,7 +260,13 @@ export class Application<TClient = unknown> {
       log: this.logger.child({ deliveryId: envelope.id, event: envelope.eventName })
     };
 
-    const applicable = this.middlewares.filter((entry) => !entry.events || [...entry.events].some((subscription) => eventSubscriptionMatches(subscription, envelope.eventName)));
+    const applicable = this.middlewares.filter(
+      (entry) =>
+        !entry.events ||
+        [...entry.events].some((subscription) =>
+          eventSubscriptionMatches(subscription, envelope.eventName)
+        )
+    );
     let nextIndex = -1;
     const dispatch = async (): Promise<void> => {
       nextIndex += 1;
@@ -239,8 +290,12 @@ export class Application<TClient = unknown> {
     await dispatch();
   }
 
-  get registeredPlugins(): readonly string[] { return [...this.pluginNames]; }
-  get manifests(): readonly PluginManifest[] { return [...this.pluginManifests.values()]; }
+  get registeredPlugins(): readonly string[] {
+    return [...this.pluginNames];
+  }
+  get manifests(): readonly PluginManifest[] {
+    return [...this.pluginManifests.values()];
+  }
 
   /** GitHub App webhook event subscriptions, derived from plugin manifests and direct app handlers. */
   get requiredWebhookEvents(): readonly string[] {
@@ -263,27 +318,56 @@ export class Application<TClient = unknown> {
   }
 
   private validateHandlerOptions(event: string, options: EventHandlerOptions<TClient>): void {
-    if (options.actions !== undefined && (!Array.isArray(options.actions) || options.actions.length === 0 || options.actions.some((action) => typeof action !== "string" || action.length === 0 || action.length > 100))) {
+    if (
+      options.actions !== undefined &&
+      (!Array.isArray(options.actions) ||
+        options.actions.length === 0 ||
+        options.actions.some(
+          (action) => typeof action !== "string" || action.length === 0 || action.length > 100
+        ))
+    ) {
       throw new PluginError(`Handler for "${event}" has invalid action filters`);
     }
-    if (options.repositories !== undefined && (!Array.isArray(options.repositories) || options.repositories.length === 0 || options.repositories.some((repository) => typeof repository !== "string" || !/^[a-z0-9](?:[a-z0-9_.-]*[a-z0-9])?\/[a-z0-9](?:[a-z0-9_.-]*[a-z0-9])?$/i.test(repository)))) {
-      throw new PluginError(`Handler for "${event}" has invalid repository filters; expected owner/repository names`);
+    if (
+      options.repositories !== undefined &&
+      (!Array.isArray(options.repositories) ||
+        options.repositories.length === 0 ||
+        options.repositories.some(
+          (repository) =>
+            typeof repository !== "string" ||
+            !/^[a-z0-9](?:[a-z0-9_.-]*[a-z0-9])?\/[a-z0-9](?:[a-z0-9_.-]*[a-z0-9])?$/i.test(
+              repository
+            )
+        ))
+    ) {
+      throw new PluginError(
+        `Handler for "${event}" has invalid repository filters; expected owner/repository names`
+      );
     }
     if (options.predicate !== undefined && typeof options.predicate !== "function") {
       throw new PluginError(`Handler for "${event}" predicate must be a function`);
     }
   }
 
-  private async matchesHandlerOptions(options: Readonly<EventHandlerOptions<TClient>>, context: EventContext<EventName, TClient>): Promise<boolean> {
-    if (options.actions && (!context.action || !options.actions.includes(context.action))) return false;
+  private async matchesHandlerOptions(
+    options: Readonly<EventHandlerOptions<TClient>>,
+    context: EventContext<EventName, TClient>
+  ): Promise<boolean> {
+    if (options.actions && (!context.action || !options.actions.includes(context.action)))
+      return false;
     if (options.repositories) {
-      const payload = context.payload as { repository?: { full_name?: unknown; owner?: { login?: unknown }; name?: unknown } };
-      const repository = typeof payload.repository?.full_name === "string"
-        ? payload.repository.full_name
-        : typeof payload.repository?.owner?.login === "string" && typeof payload.repository?.name === "string"
-          ? `${payload.repository.owner.login}/${payload.repository.name}`
-          : undefined;
-      if (!repository || !options.repositories.includes(repository.toLocaleLowerCase("en-US"))) return false;
+      const payload = context.payload as {
+        repository?: { full_name?: unknown; owner?: { login?: unknown }; name?: unknown };
+      };
+      const repository =
+        typeof payload.repository?.full_name === "string"
+          ? payload.repository.full_name
+          : typeof payload.repository?.owner?.login === "string" &&
+              typeof payload.repository?.name === "string"
+            ? `${payload.repository.owner.login}/${payload.repository.name}`
+            : undefined;
+      if (!repository || !options.repositories.includes(repository.toLocaleLowerCase("en-US")))
+        return false;
     }
     return options.predicate ? Boolean(await options.predicate(context)) : true;
   }
@@ -292,28 +376,45 @@ export class Application<TClient = unknown> {
     if (typeof event !== "string" || !EVENT_NAME_PATTERN.test(event)) {
       throw new PluginError(`Invalid event name: ${String(event)}`);
     }
-    if (this.registrationScope && ![...this.registrationScope.events].some((declared) => declared === event || (!declared.includes(".") && event.startsWith(`${declared}.`)))) {
-      throw new PluginError(`Plugin "${this.registrationScope.name}" registered undeclared event "${event}"`);
+    if (
+      this.registrationScope &&
+      ![...this.registrationScope.events].some(
+        (declared) =>
+          declared === event || (!declared.includes(".") && event.startsWith(`${declared}.`))
+      )
+    ) {
+      throw new PluginError(
+        `Plugin "${this.registrationScope.name}" registered undeclared event "${event}"`
+      );
     }
   }
 }
 
 function eventSubscriptionMatches(subscription: string, incoming: string): boolean {
-  return subscription === incoming || (!subscription.includes(".") && incoming.startsWith(`${subscription}.`));
+  return (
+    subscription === incoming ||
+    (!subscription.includes(".") && incoming.startsWith(`${subscription}.`))
+  );
 }
 
-export function definePlugin<TClient = unknown>(definition: PluginDefinition<TClient>): PluginDefinition<TClient> {
+export function definePlugin<TClient = unknown>(
+  definition: PluginDefinition<TClient>
+): PluginDefinition<TClient> {
   return Object.freeze({
     ...definition,
     manifest: Object.freeze({
       ...definition.manifest,
       events: Object.freeze([...definition.manifest.events]),
-      ...(definition.manifest.permissions ? { permissions: Object.freeze({ ...definition.manifest.permissions }) } : {})
+      ...(definition.manifest.permissions
+        ? { permissions: Object.freeze({ ...definition.manifest.permissions }) }
+        : {})
     })
   });
 }
 
-export function defineApp<TClient = unknown>(setup: (app: Application<TClient>) => void | Promise<void>) {
+export function defineApp<TClient = unknown>(
+  setup: (app: Application<TClient>) => void | Promise<void>
+) {
   return async (options: ApplicationOptions<TClient> = {}): Promise<Application<TClient>> => {
     const app = new Application<TClient>(options);
     await setup(app);

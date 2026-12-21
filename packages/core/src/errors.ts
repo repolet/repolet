@@ -8,13 +8,19 @@ export class OctoForgeError extends Error {
 }
 
 export class ConfigurationError extends OctoForgeError {
-  constructor(message: string, options: { cause?: unknown } = {}) { super(message, "CONFIGURATION_ERROR", options); }
+  constructor(message: string, options: { cause?: unknown } = {}) {
+    super(message, "CONFIGURATION_ERROR", options);
+  }
 }
 
 export class PluginError extends OctoForgeError {
-  constructor(message: string, options: { cause?: unknown } = {}) { super(message, "PLUGIN_ERROR", options); }
+  constructor(message: string, options: { cause?: unknown } = {}) {
+    super(message, "PLUGIN_ERROR", options);
+  }
 }
 
 export class RuntimeError extends OctoForgeError {
-  constructor(message: string, options: { cause?: unknown } = {}) { super(message, "RUNTIME_ERROR", options); }
+  constructor(message: string, options: { cause?: unknown } = {}) {
+    super(message, "RUNTIME_ERROR", options);
+  }
 }

@@ -4,12 +4,30 @@
   "description": "Authenticated minimal webhook delivery inspection and replay dashboard",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=24.0.0" },
-  "files": ["dist", "README.md"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./dist/index.js" } },
-  "dependencies": { "@octoforge/queue": "workspace:*" },
-  "scripts": { "build": "tsc -b", "clean": "tsc -b --clean" },
-  "publishConfig": { "access": "public" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@octoforge/queue": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "types": "./dist/index.d.ts"
 }

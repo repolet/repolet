@@ -1,0 +1,17 @@
+---
+layout: layouts/base.njk
+permalink: /apps/auto-label/index.html
+title: Auto Label
+description: Apply labels to newly opened issues and pull requests with predictable title rules.
+bodyClass: app-detail-page
+---
+<section class="detail-hero"><div class="container detail-hero-grid"><div><a class="back-link" href="{{ '/apps/' | url }}">← App showcase</a><div class="detail-title-row"><span class="app-symbol app-mint">#</span><div><span class="app-kind">OFFICIAL PLUGIN</span><h1>Auto Label</h1></div></div><p class="page-lede">Make issue and pull request triage more consistent. Match simple title fragments and apply the labels your team already uses.</p><div class="hero-actions"><a class="button button-primary" href="{{ '/guides/quickstart/' | url }}">Install the plugin →</a><a class="button button-secondary" href="{{ '/docs/plugin-authoring/' | url }}">Plugin docs</a></div></div><div class="detail-metadata"><div><span>PACKAGE</span><code>@octoforge/plugin-auto-label</code></div><div><span>EVENTS</span><p>issues.opened · pull_request.opened</p></div><div><span>PERMISSION</span><p>issues: write</p></div><div><span>RUNTIME</span><p>Node.js {{ site.node }} · ESM</p></div></div></div></section>
+<section class="section"><div class="container detail-content-grid"><article class="prose"><h2>What it does</h2><p>Auto Label applies one or more labels when an issue or pull request is opened. Rules use literal, case-insensitive title fragments so repository configuration remains easy to understand and safe to review.</p><h3>Features</h3><ul><li>Multiple labels per rule.</li><li>Literal matching—no repository-supplied regular expressions.</li><li>Label names are trimmed, validated and deduplicated.</li><li>Works on issues and pull request conversation numbers.</li></ul><h3>Configuration</h3><pre><code>version: 1
+plugins:
+  auto-label:
+    enabled: true
+    rules:
+      - pattern: "bug"
+        labels: [bug, needs-triage]
+      - pattern: "docs"
+        labels: [documentation]</code></pre><h3>Install</h3><pre><code>pnpm add @octoforge/plugin-auto-label@^1.2.0</code></pre><p>Register the plugin with your OctoForge application and make sure the GitHub App has the required event subscriptions and permission.</p></article><aside class="detail-aside"><div class="aside-card"><span class="aside-eyebrow">QUICK FACTS</span><p><strong>Maintained by</strong><br>OctoForge contributors</p><p><strong>Source</strong><br><code>plugins/auto-label</code></p><p><strong>Trust model</strong><br>Trusted in-process plugin</p><a href="{{ '/docs/security/' | url }}">Review plugin security →</a></div><div class="aside-card"><span class="aside-eyebrow">RELATED</span><a href="{{ '/docs/plugin-authoring/' | url }}">Plugin authoring guide →</a><a href="{{ '/docs/event-routing/' | url }}">Event routing →</a></div></aside></div></section>

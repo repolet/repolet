@@ -5,7 +5,12 @@ import { createInstallationClientFactory, type InstallationOctokit } from "@octo
 import { autoLabelPlugin } from "@octoforge/plugin-auto-label";
 import { prTitlePlugin } from "@octoforge/plugin-pr-title";
 import { createWebhookReceiver } from "@octoforge/webhooks";
-import { createPostgresQueue, createWorker, InMemoryQueue, type DeliveryQueue } from "@octoforge/queue";
+import {
+  createPostgresQueue,
+  createWorker,
+  InMemoryQueue,
+  type DeliveryQueue
+} from "@octoforge/queue";
 import { closeServer, createNodeServer, listen } from "@octoforge/adapter-node";
 
 function required(name: string): string {
@@ -17,7 +22,8 @@ function required(name: string): string {
 function positiveInteger(name: string, fallback: number): number {
   const raw = process.env[name];
   const value = raw === undefined ? fallback : Number(raw);
-  if (!Number.isSafeInteger(value) || value <= 0) throw new Error(`${name} must be a positive integer`);
+  if (!Number.isSafeInteger(value) || value <= 0)
+    throw new Error(`${name} must be a positive integer`);
   return value;
 }
 
@@ -28,7 +34,8 @@ function logLevel(): "debug" | "info" | "warn" | "error" {
 }
 
 const appId = Number(required("GITHUB_APP_ID"));
-if (!Number.isSafeInteger(appId) || appId <= 0) throw new Error("GITHUB_APP_ID must be a positive integer");
+if (!Number.isSafeInteger(appId) || appId <= 0)
+  throw new Error("GITHUB_APP_ID must be a positive integer");
 const privateKey = await readFile(required("GITHUB_PRIVATE_KEY_PATH"), "utf8");
 const webhookSecret = required("GITHUB_WEBHOOK_SECRET");
 const logger = createConsoleLogger(logLevel());
@@ -51,7 +58,8 @@ await app.register(autoLabelPlugin);
 await app.register(prTitlePlugin);
 
 app.on("issues.opened", async (context) => {
-  if (!context.octokit) throw new Error("Issue event is missing its GitHub App installation context");
+  if (!context.octokit)
+    throw new Error("Issue event is missing its GitHub App installation context");
   const { repository, issue } = context.payload;
   await context.octokit.rest.issues.createComment({
     owner: repository.owner.login,
@@ -72,15 +80,21 @@ let readinessCheck: () => Promise<boolean> = async () => true;
 let closeQueue: () => Promise<void> = async () => undefined;
 if (process.env["DATABASE_URL"]) {
   const postgres = createPostgresQueue(process.env["DATABASE_URL"], {
-    onPoolError: (error) => logger.error("PostgreSQL pool emitted an idle-client error", { errorName: error.name })
+    onPoolError: (error) =>
+      logger.error("PostgreSQL pool emitted an idle-client error", { errorName: error.name })
   });
   await postgres.migrate();
   queue = postgres;
-  readinessCheck = async () => { await postgres.pool.query("SELECT 1"); return true; };
+  readinessCheck = async () => {
+    await postgres.pool.query("SELECT 1");
+    return true;
+  };
   closeQueue = () => postgres.close();
 } else {
   if (process.env["NODE_ENV"] === "production") {
-    throw new Error("DATABASE_URL is required in production; InMemoryQueue is not durable or multi-process safe");
+    throw new Error(
+      "DATABASE_URL is required in production; InMemoryQueue is not durable or multi-process safe"
+    );
   }
   logger.warn("Using an in-memory queue. This is for local development only.");
   queue = new InMemoryQueue({ maxEntries: 5_000, retentionMs: 60 * 60 * 1_000 });

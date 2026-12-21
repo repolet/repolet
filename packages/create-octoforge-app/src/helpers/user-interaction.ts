@@ -17,7 +17,9 @@ export async function prompt(question: string): Promise<string> {
 /** Interactive blueprint picker. Requires a TTY; throws otherwise. */
 export async function chooseBlueprint(): Promise<Blueprint> {
   if (!isInteractive()) {
-    throw new Error(`A blueprint is required when not running interactively. Choose one of: ${BLUEPRINTS.map((b) => b.id).join(", ")}`);
+    throw new Error(
+      `A blueprint is required when not running interactively. Choose one of: ${BLUEPRINTS.map((b) => b.id).join(", ")}`
+    );
   }
   process.stdout.write("\nChoose a blueprint:\n");
   BLUEPRINTS.forEach((blueprint, index) => {

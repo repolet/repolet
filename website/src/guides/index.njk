@@ -1,0 +1,9 @@
+---
+layout: layouts/base.njk
+permalink: /guides/index.html
+title: Guides
+description: Practical guides for getting started with OctoForge and building useful GitHub automation.
+bodyClass: guides-page
+---
+<section class="page-hero"><div class="container"><div class="eyebrow">LEARN BY BUILDING</div><h1>Guides for the <span class="gradient-text">real work.</span></h1><p class="page-lede">Short paths through setup, plugin development and production operations.</p></div></section>
+<section class="section"><div class="container guide-grid"><a class="guide-card guide-featured" href="{{ '/guides/quickstart/' | url }}"><span class="guide-number">01 / START HERE</span><span class="guide-icon">⌘</span><h2>Build your first GitHub App</h2><p>Set up credentials, register an event handler, receive a signed webhook and respond with Octokit.</p><span class="card-link">Open quickstart →</span></a><a class="guide-card" href="{{ '/docs/plugin-authoring/' | url }}"><span class="guide-number">02 / EXTEND</span><span class="guide-icon">✳</span><h2>Build a reusable plugin</h2><p>Package event handlers with manifests, permissions and setup logic.</p><span class="card-link">Read the guide →</span></a><a class="guide-card" href="{{ '/docs/operations/' | url }}"><span class="guide-number">03 / SHIP</span><span class="guide-icon">⇢</span><h2>Deploy for production</h2><p>Run a secure webhook gateway with durable PostgreSQL workers.</p><span class="card-link">Read operations →</span></a></div></section>

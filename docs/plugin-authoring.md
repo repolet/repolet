@@ -13,7 +13,7 @@ export const plugin = definePlugin<InstallationOctokit>({
     name: "welcome",
     version: "1.2.0",
     events: ["issues.opened"],
-    permissions: { issues: "write" },
+    permissions: { issues: "write" }
   },
   setup(app) {
     app.on("issues.opened", async (context) => {
@@ -22,10 +22,10 @@ export const plugin = definePlugin<InstallationOctokit>({
         owner: context.payload.repository.owner.login,
         repo: context.payload.repository.name,
         issue_number: context.payload.issue.number,
-        body: "Welcome!",
+        body: "Welcome!"
       });
     });
-  },
+  }
 });
 ```
 

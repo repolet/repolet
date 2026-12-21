@@ -17,7 +17,6 @@ Run `doctor` from the generated app directory after creating `.env` and placing 
 
 Node.js 24+. ESM only.
 
-
 ## v1.2 developer commands
 
 ```bash

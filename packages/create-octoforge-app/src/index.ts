@@ -43,16 +43,27 @@ function parseArgs(argv: string[]): Options {
 function resolveBlueprint(id: string): Blueprint {
   const blueprint = getBlueprint(id);
   if (!blueprint) {
-    throw new Error(`Unknown blueprint: ${id}. Available: ${BLUEPRINTS.map((b) => b.id).join(", ")}`);
+    throw new Error(
+      `Unknown blueprint: ${id}. Available: ${BLUEPRINTS.map((b) => b.id).join(", ")}`
+    );
   }
   return blueprint;
 }
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
-  if (options.version) { process.stdout.write(`${VERSION}\n`); return; }
-  if (options.help) { printHelp(VERSION); return; }
-  if (options.list) { printBlueprintList(); return; }
+  if (options.version) {
+    process.stdout.write(`${VERSION}\n`);
+    return;
+  }
+  if (options.help) {
+    printHelp(VERSION);
+    return;
+  }
+  if (options.list) {
+    printBlueprintList();
+    return;
+  }
 
   let name = options.name;
   if (name === undefined) {
@@ -61,9 +72,8 @@ async function main(): Promise<void> {
     if (name === "") throw new Error("Project name is required");
   }
 
-  const blueprint = options.blueprint !== undefined
-    ? resolveBlueprint(options.blueprint)
-    : await chooseBlueprint();
+  const blueprint =
+    options.blueprint !== undefined ? resolveBlueprint(options.blueprint) : await chooseBlueprint();
 
   const target = await scaffoldProject(name, blueprint);
   if (await initializeGitRepository(target)) {

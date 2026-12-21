@@ -12,7 +12,13 @@ export interface DeliveryQueue {
   claim(workerId: string, leaseMs: number, maxAttempts?: number): Promise<QueuedDelivery | null>;
   ack(deliveryId: string, workerId: string): Promise<void>;
   renewLease(deliveryId: string, workerId: string, leaseMs: number): Promise<boolean>;
-  retry(deliveryId: string, workerId: string, error: string, delayMs: number, maxAttempts: number): Promise<"retrying" | "dead">;
+  retry(
+    deliveryId: string,
+    workerId: string,
+    error: string,
+    delayMs: number,
+    maxAttempts: number
+  ): Promise<"retrying" | "dead">;
   requeueDead(deliveryId: string): Promise<boolean>;
   close?(): Promise<void>;
 }

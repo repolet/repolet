@@ -10,12 +10,18 @@ export function isErrno(error: unknown, code: string): boolean {
 
 export function validateProjectName(name: string): void {
   if (!PROJECT_NAME_PATTERN.test(name) || name === "." || name === "..") {
-    throw new Error("Project name must start with a letter or number and contain only letters, numbers, dots, underscores and hyphens.");
+    throw new Error(
+      "Project name must start with a letter or number and contain only letters, numbers, dots, underscores and hyphens."
+    );
   }
 }
 
 /** Creates the target directory and writes every blueprint file. Removes the directory on failure. */
-export async function scaffoldProject(name: string, blueprint: Blueprint, cwd: string = process.cwd()): Promise<string> {
+export async function scaffoldProject(
+  name: string,
+  blueprint: Blueprint,
+  cwd: string = process.cwd()
+): Promise<string> {
   validateProjectName(name);
   const target = resolve(cwd, name);
   try {

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10121b">
+  <meta name="site-base" content="{{ '/' | url }}">
+  <meta name="description" content="{{ description or site.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title }} · {{ site.name }}">
+  <meta property="og:description" content="{{ description or site.description }}">
+  <title>{{ title }} · {{ site.name }}</title>
+  <link rel="icon" href="{{ '/assets/img/mark.svg' | url }}" type="image/svg+xml">
+  <link rel="manifest" href="{{ '/site.webmanifest' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | url }}">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="{{ bodyClass or '' }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement"><span class="announcement-dot"></span><span>OctoForge {{ site.version }} is in public development</span><a href="{{ '/docs/migration-v1.2/' | url }}">What’s new <span aria-hidden="true">↗</span></a></div>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="{{ '/' | url }}" aria-label="OctoForge home">
+        <img src="{{ '/assets/img/mark.svg' | url }}" alt="" width="34" height="34">
+        <span>octo<span class="brand-accent">forge</span></span>
+      </a>
+      <button class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span></button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+        <a href="{{ '/docs/' | url }}" {% if page.url | startsWith('/docs') %}aria-current="page"{% endif %}>Documentation</a>
+        <a href="{{ '/apps/' | url }}" {% if page.url | startsWith('/apps') %}aria-current="page"{% endif %}>Apps</a>
+        <a href="{{ '/guides/' | url }}" {% if page.url | startsWith('/guides') %}aria-current="page"{% endif %}>Guides</a>
+        <a href="{{ '/community/' | url }}">Community</a>
+        <button class="nav-search" type="button" data-search-open><span aria-hidden="true">⌕</span> <span>Search docs</span><kbd>/</kbd></button>
+        {% if site.repoUrl %}<a class="nav-github" href="{{ site.repoUrl }}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>{% endif %}
+      </nav>
+    </div>
+  </header>
+  <main id="main">{{ content | safe }}</main>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand-block">
+        <a class="brand" href="{{ '/' | url }}"><img src="{{ '/assets/img/mark.svg' | url }}" alt="" width="32" height="32"><span>octo<span class="brand-accent">forge</span></span></a>
+        <p>Tools for building thoughtful GitHub Apps and automating the work around your code.</p>
+      </div>
+      <div class="footer-col"><strong>Build</strong><a href="{{ '/docs/' | url }}">Documentation</a><a href="{{ '/guides/quickstart/' | url }}">Quickstart</a><a href="{{ '/docs/plugin-authoring/' | url }}">Plugin authoring</a><a href="{{ '/apps/' | url }}">App showcase</a></div>
+      <div class="footer-col"><strong>Operate</strong><a href="{{ '/docs/architecture/' | url }}">Architecture</a><a href="{{ '/docs/security/' | url }}">Security</a><a href="{{ '/docs/operations/' | url }}">Deployment</a><a href="{{ '/docs/replay-dashboard/' | url }}">Webhook replay</a></div>
+      <div class="footer-col"><strong>Project</strong><a href="{{ '/community/' | url }}">Community</a><a href="{{ '/contributing/' | url }}">Contributing</a><a href="{{ '/docs/migration-v1.2/' | url }}">Changelog & migration</a>{% if site.repoUrl %}<a href="{{ site.repoUrl }}" target="_blank" rel="noreferrer">GitHub ↗</a>{% endif %}</div>
+    </div>
+    <div class="footer-bottom"><span>© {{ site.copyrightYear }} OctoForge contributors.</span><span>Built for the open-source ecosystem <span class="heart">✳</span></span><span>v{{ site.version }}</span></div>
+  </footer>
+  <dialog class="search-dialog" data-search-dialog aria-label="Search documentation">
+    <div class="search-panel">
+      <div class="search-field"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search docs, guides and apps…" aria-label="Search site" data-search-input autocomplete="off"><kbd>ESC</kbd><button type="button" aria-label="Close search" data-search-close>×</button></div>
+      <div class="search-results" data-search-results><p class="search-hint">Start typing to search the OctoForge handbook.</p></div>
+      <div class="search-foot"><span>Search across docs and apps</span><span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>↵</kbd> open</span></div>
+    </div>
+  </dialog>
+  <script src="{{ '/assets/js/site.js' | url }}" defer></script>
+</body>
+</html>

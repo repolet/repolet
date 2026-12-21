@@ -1,0 +1,11 @@
+{
+  "name": "OctoForge Documentation",
+  "short_name": "OctoForge",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10121b",
+  "theme_color": "#10121b",
+  "icons": [
+    { "src": "assets/img/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

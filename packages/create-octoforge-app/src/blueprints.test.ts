@@ -51,13 +51,17 @@ describe("renderProjectFiles", () => {
   });
 
   it("only includes plugin dependencies a blueprint uses", () => {
-    const bare = JSON.parse(renderProjectFiles(getBlueprint("bare")!, "app")["package.json"] ?? "") as {
+    const bare = JSON.parse(
+      renderProjectFiles(getBlueprint("bare")!, "app")["package.json"] ?? ""
+    ) as {
       dependencies: Record<string, string>;
     };
     expect(bare.dependencies["@octoforge/plugin-auto-label"]).toBeUndefined();
     expect(bare.dependencies["@octoforge/plugin-pr-title"]).toBeUndefined();
 
-    const hello = JSON.parse(renderProjectFiles(getBlueprint("hello-world")!, "app")["package.json"] ?? "") as {
+    const hello = JSON.parse(
+      renderProjectFiles(getBlueprint("hello-world")!, "app")["package.json"] ?? ""
+    ) as {
       dependencies: Record<string, string>;
     };
     expect(hello.dependencies["@octoforge/plugin-auto-label"]).toBeDefined();

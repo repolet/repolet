@@ -25,7 +25,9 @@ describe("queue worker", () => {
     const controller = new AbortController();
     const worker = createWorker({
       queue,
-      receive: async () => { throw new Error("permanent failure"); },
+      receive: async () => {
+        throw new Error("permanent failure");
+      },
       pollIntervalMs: 5,
       leaseMs: 100,
       maxAttempts: 1,
@@ -44,7 +46,9 @@ describe("queue worker", () => {
     const controller = new AbortController();
     const worker = createWorker({
       queue,
-      receive: async () => { await new Promise((resolve) => setTimeout(resolve, 150)); },
+      receive: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      },
       pollIntervalMs: 5,
       leaseMs: 90,
       maxAttempts: 2
@@ -62,24 +66,34 @@ it("redacts GitHub credentials before persisting handler failure text", async ()
   let claimed = false;
   const controller = new AbortController();
   const queue = {
-    async enqueue() { return true; },
+    async enqueue() {
+      return true;
+    },
     async claim() {
       if (claimed) return null;
       claimed = true;
       return { envelope, attempts: 1 };
     },
-    async ack() { throw new Error("ack should not run"); },
-    async renewLease() { return true; },
+    async ack() {
+      throw new Error("ack should not run");
+    },
+    async renewLease() {
+      return true;
+    },
     async retry(_id: string, _worker: string, error: string) {
       capturedError = error;
       controller.abort();
       return "dead" as const;
     },
-    async requeueDead() { return false; }
+    async requeueDead() {
+      return false;
+    }
   };
   await createWorker({
     queue,
-    receive: async () => { throw new Error("request failed with ghp_123456789012345678901234567890123456"); },
+    receive: async () => {
+      throw new Error("request failed with ghp_123456789012345678901234567890123456");
+    },
     leaseMs: 30_000,
     pollIntervalMs: 1,
     retryJitter: 0

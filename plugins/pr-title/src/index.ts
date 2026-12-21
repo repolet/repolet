@@ -1,4 +1,9 @@
-import { definePlugin, RuntimeError, type EventContext, type PluginDefinition } from "@octoforge/core";
+import {
+  definePlugin,
+  RuntimeError,
+  type EventContext,
+  type PluginDefinition
+} from "@octoforge/core";
 import type { InstallationOctokit } from "@octoforge/github";
 
 export interface PrTitlePluginOptions {
@@ -13,7 +18,19 @@ export interface PrTitleValidation {
   reason?: string;
 }
 
-const DEFAULT_TYPES = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"] as const;
+const DEFAULT_TYPES = [
+  "feat",
+  "fix",
+  "docs",
+  "style",
+  "refactor",
+  "perf",
+  "test",
+  "build",
+  "ci",
+  "chore",
+  "revert"
+] as const;
 const TYPE_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 const CONVENTIONAL_TITLE_PATTERN = /^([a-z][a-z0-9-]{0,31})(?:\([A-Za-z0-9._/-]{1,50}\))?!?: .+$/;
 
@@ -27,12 +44,17 @@ function validateAllowedTypes(types: readonly string[]): void {
     new Set(types).size !== types.length ||
     types.some((type) => typeof type !== "string" || !TYPE_PATTERN.test(type))
   ) {
-    throw new TypeError("Allowed Conventional Commit types must be unique lowercase identifiers (1-50 values)");
+    throw new TypeError(
+      "Allowed Conventional Commit types must be unique lowercase identifiers (1-50 values)"
+    );
   }
 }
 
 /** Validates a Conventional Commit-style pull request title without executing user-provided regular expressions. */
-export function validatePrTitle(title: string, allowedTypes: readonly string[] = DEFAULT_TYPES): PrTitleValidation {
+export function validatePrTitle(
+  title: string,
+  allowedTypes: readonly string[] = DEFAULT_TYPES
+): PrTitleValidation {
   if (typeof title !== "string" || title.trim().length === 0) {
     return { valid: false, reason: "The pull request title must not be empty." };
   }
@@ -56,7 +78,9 @@ export function validatePrTitle(title: string, allowedTypes: readonly string[] =
   return { valid: true };
 }
 
-export function createPrTitlePlugin(options: PrTitlePluginOptions = {}): PluginDefinition<InstallationOctokit> {
+export function createPrTitlePlugin(
+  options: PrTitlePluginOptions = {}
+): PluginDefinition<InstallationOctokit> {
   const types = Object.freeze([...(options.types ?? DEFAULT_TYPES)]);
   validateAllowedTypes(types);
 
@@ -65,7 +89,9 @@ export function createPrTitlePlugin(options: PrTitlePluginOptions = {}): PluginD
     throw new TypeError("Check Run name must contain between 1 and 100 characters");
   }
 
-  const run = async (context: EventContext<PullRequestEvent, InstallationOctokit>): Promise<void> => {
+  const run = async (
+    context: EventContext<PullRequestEvent, InstallationOctokit>
+  ): Promise<void> => {
     if (!context.octokit) {
       throw new RuntimeError("PR title validation requires an installation-scoped GitHub client");
     }

@@ -21,8 +21,12 @@
     "release:version": "changeset version",
     "release:publish": "changeset publish",
     "verify:packages": "node scripts/verify-packages.mjs",
-    "verify": "pnpm clean && pnpm build && pnpm test && pnpm lint && pnpm verify:packages",
-    "release:check": "pnpm verify && pnpm audit --audit-level=high"
+    "verify": "pnpm clean && pnpm build && pnpm test && pnpm lint && pnpm verify:packages && pnpm site:build",
+    "release:check": "pnpm verify && pnpm audit --audit-level=high",
+    "site:dev": "pnpm --filter @octoforge/docs-site dev",
+    "site:build": "pnpm --filter @octoforge/docs-site build",
+    "site:build:pages": "pnpm --filter @octoforge/docs-site build:pages",
+    "site:clean": "pnpm --filter @octoforge/docs-site clean"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

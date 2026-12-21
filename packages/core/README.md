@@ -7,17 +7,19 @@ import { Application, definePlugin, createConsoleLogger } from "@octoforge/core"
 
 const app = new Application({
   requiredPermissions: { issues: "write" },
-  logger: createConsoleLogger("info"),
+  logger: createConsoleLogger("info")
 });
 
-await app.register(definePlugin({
-  manifest: { name: "welcome", events: ["issues.opened"], permissions: { issues: "write" } },
-  setup(application) {
-    application.on("issues.opened", async (context) => {
-      context.log.info("Issue received", { issueNumber: context.payload.issue.number });
-    });
-  },
-}));
+await app.register(
+  definePlugin({
+    manifest: { name: "welcome", events: ["issues.opened"], permissions: { issues: "write" } },
+    setup(application) {
+      application.on("issues.opened", async (context) => {
+        context.log.info("Issue received", { issueNumber: context.payload.issue.number });
+      });
+    }
+  })
+);
 ```
 
 Exports `Application`, `defineApp`, `definePlugin`, typed GitHub event/payload contracts, event envelopes, middleware, structured console/no-op loggers and framework error classes.

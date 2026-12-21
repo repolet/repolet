@@ -1,0 +1,5 @@
+---
+layout: layouts/base.njk
+---
+<section class="page-hero"><div class="container"><div class="eyebrow">{{ eyebrow or "OCTOFORGE" }}</div><h1>{{ heading or title }}</h1>{% if description %}<p class="page-lede">{{ description }}</p>{% endif %}</div></section>
+<div class="container page-content prose">{{ content | safe }}</div>

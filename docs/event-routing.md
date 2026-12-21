@@ -4,20 +4,28 @@ OctoForge supports both action-specific subscriptions and base-event subscriptio
 
 ```ts
 // Handles only opened issues in selected repositories.
-app.on("issues", async (context) => {
-  // context.eventName remains "issues.opened", "issues.edited", etc.
-  // context.action contains the GitHub action.
-}, {
-  actions: ["opened"],
-  repositories: ["acme/api", "acme/web"]
-});
+app.on(
+  "issues",
+  async (context) => {
+    // context.eventName remains "issues.opened", "issues.edited", etc.
+    // context.action contains the GitHub action.
+  },
+  {
+    actions: ["opened"],
+    repositories: ["acme/api", "acme/web"]
+  }
+);
 
 // A custom synchronous or asynchronous predicate can add application policy.
-app.on("pull_request.opened", async (context) => {
-  // Run an automation.
-}, {
-  predicate: async (context) => context.repositoryId !== undefined
-});
+app.on(
+  "pull_request.opened",
+  async (context) => {
+    // Run an automation.
+  },
+  {
+    predicate: async (context) => context.repositoryId !== undefined
+  }
+);
 ```
 
 Rules:

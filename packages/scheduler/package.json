@@ -4,13 +4,36 @@
   "description": "UTC cron scheduling with in-memory and PostgreSQL leases for OctoForge",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=24.0.0" },
-  "files": ["dist", "sql", "README.md"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./dist/index.js" } },
-  "dependencies": { "@octoforge/core": "workspace:*", "@octoforge/queue": "workspace:*", "pg": "^8.23.1" },
-  "devDependencies": { "@types/pg": "^8.23.1" },
-  "scripts": { "build": "tsc -b", "clean": "tsc -b --clean" },
-  "publishConfig": { "access": "public" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist",
+    "sql",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@octoforge/core": "workspace:*",
+    "@octoforge/queue": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "types": "./dist/index.d.ts"
 }

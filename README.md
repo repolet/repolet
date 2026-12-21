@@ -72,18 +72,15 @@ The generated app uses PostgreSQL and does not silently fall back to volatile in
 
 ```ts
 import { Application, createConsoleLogger } from "@octoforge/core";
-import {
-  createInstallationClientFactory,
-  type InstallationOctokit,
-} from "@octoforge/github";
+import { createInstallationClientFactory, type InstallationOctokit } from "@octoforge/github";
 
 const app = new Application<InstallationOctokit>({
   requiredPermissions: { issues: "write" },
   octokitFactory: createInstallationClientFactory({
     appId: Number(process.env.GITHUB_APP_ID),
-    privateKey: process.env.GITHUB_PRIVATE_KEY!,
+    privateKey: process.env.GITHUB_PRIVATE_KEY!
   }),
-  logger: createConsoleLogger("info"),
+  logger: createConsoleLogger("info")
 });
 
 app.on("issues.opened", async (context) => {
@@ -93,12 +90,12 @@ app.on("issues.opened", async (context) => {
     owner: context.payload.repository.owner.login,
     repo: context.payload.repository.name,
     issue_number: context.payload.issue.number,
-    body: "Thanks for opening this issue!",
+    body: "Thanks for opening this issue!"
   });
 });
 
 console.log(app.requiredWebhookEvents); // ["issues"]
-console.log(app.requiredPermissions);   // { issues: "write" }
+console.log(app.requiredPermissions); // { issues: "write" }
 ```
 
 Direct application handlers must declare the GitHub permissions they use with `requiredPermissions` or `app.requirePermissions()`. Plugin permissions are aggregated from each plugin's manifest. This is explicit by design; permissions cannot be safely inferred from arbitrary Octokit calls.
@@ -114,7 +111,7 @@ export const welcomePlugin = definePlugin<InstallationOctokit>({
     name: "welcome",
     version: "1.2.0",
     events: ["issues.opened"],
-    permissions: { issues: "write" },
+    permissions: { issues: "write" }
   },
   setup(app) {
     app.on("issues.opened", async (context) => {
@@ -123,10 +120,10 @@ export const welcomePlugin = definePlugin<InstallationOctokit>({
         owner: context.payload.repository.owner.login,
         repo: context.payload.repository.name,
         issue_number: context.payload.issue.number,
-        body: "Welcome!",
+        body: "Welcome!"
       });
     });
-  },
+  }
 });
 ```
 
@@ -139,35 +136,39 @@ await app.register(welcomePlugin);
 Action-aware subscriptions and repository filters are available in v1.1:
 
 ```ts
-app.on("issues", async (context) => {
-  // Receives all issues actions, but this handler runs only for opened issues
-  // in the explicitly listed repositories.
-}, {
-  actions: ["opened"],
-  repositories: ["acme/api", "acme/web"]
-});
+app.on(
+  "issues",
+  async (context) => {
+    // Receives all issues actions, but this handler runs only for opened issues
+    // in the explicitly listed repositories.
+  },
+  {
+    actions: ["opened"],
+    repositories: ["acme/api", "acme/web"]
+  }
+);
 ```
 
 A plugin may register handlers only for events declared in its manifest. A plugin declaring a base event such as `issues` may register action-specific handlers under it. Plugin middleware is scoped to the manifest's events; application middleware registered outside plugin setup is global. See [event routing and filters](docs/event-routing.md) for base-event routing and handler filters, and [the v1.1 migration guide](docs/migration-v1.1.md) for upgrade notes.
 
 ## Packages
 
-| Package | Purpose |
-|---|---|
-| `@octoforge/core` | App lifecycle, typed events, plugin registration, middleware, logger and errors |
-| `@octoforge/github` | GitHub App authentication, installation Octokit clients and permission checks |
-| `@octoforge/webhooks` | HMAC signature validation, payload normalization and durable queue handoff |
-| `@octoforge/queue` | In-memory/PostgreSQL queue, transactional migrations, worker pool and retries |
-| `@octoforge/adapter-node` | Native HTTP ingress, request limits, `/healthz`, `/readyz` and server lifecycle |
-| `@octoforge/config` | YAML parsing and versioned plugin configuration validation |
-| `@octoforge/testing` | Test app, webhook fixtures and Octokit mock utilities |
-| `@octoforge/cli` | Project scaffolding, local dev/start, diagnostics and manifest template |
-| `@octoforge/plugin-auto-label` | First-party literal-match issue and pull-request label automation |
-| `@octoforge/plugin-pr-title` | Conventional Commit PR title validation via GitHub Check Runs |
-| `@octoforge/marketplace` | Ed25519-signed registry verification, metadata validation and publisher/permission trust policy |
-| `@octoforge/scheduler` | UTC cron scheduling with in-memory or distributed PostgreSQL leases |
-| `@octoforge/workflow` | Typed sequential workflows, action adapters, conditions, timeouts and retry policies |
-| `@octoforge/dashboard` | Authenticated delivery inspection and dead-letter replay interface |
+| Package                        | Purpose                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `@octoforge/core`              | App lifecycle, typed events, plugin registration, middleware, logger and errors                 |
+| `@octoforge/github`            | GitHub App authentication, installation Octokit clients and permission checks                   |
+| `@octoforge/webhooks`          | HMAC signature validation, payload normalization and durable queue handoff                      |
+| `@octoforge/queue`             | In-memory/PostgreSQL queue, transactional migrations, worker pool and retries                   |
+| `@octoforge/adapter-node`      | Native HTTP ingress, request limits, `/healthz`, `/readyz` and server lifecycle                 |
+| `@octoforge/config`            | YAML parsing and versioned plugin configuration validation                                      |
+| `@octoforge/testing`           | Test app, webhook fixtures and Octokit mock utilities                                           |
+| `@octoforge/cli`               | Project scaffolding, local dev/start, diagnostics and manifest template                         |
+| `@octoforge/plugin-auto-label` | First-party literal-match issue and pull-request label automation                               |
+| `@octoforge/plugin-pr-title`   | Conventional Commit PR title validation via GitHub Check Runs                                   |
+| `@octoforge/marketplace`       | Ed25519-signed registry verification, metadata validation and publisher/permission trust policy |
+| `@octoforge/scheduler`         | UTC cron scheduling with in-memory or distributed PostgreSQL leases                             |
+| `@octoforge/workflow`          | Typed sequential workflows, action adapters, conditions, timeouts and retry policies            |
+| `@octoforge/dashboard`         | Authenticated delivery inspection and dead-letter replay interface                              |
 
 Each publishable package is independently versioned at `1.2.0` in this release candidate. The example app is private and is not published.
 
@@ -259,7 +260,6 @@ Read [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md) before 
 
 MIT. See [LICENSE](LICENSE).
 
-
 ## v1.2.0 platform capabilities
 
 - **Plugin marketplace:** verify Ed25519-signed registry payloads; enforce publisher, permission and host policies. The SDK deliberately does not execute downloaded plugin archives.
@@ -269,3 +269,7 @@ MIT. See [LICENSE](LICENSE).
 - **Developer tooling:** `plugin validate`, `workflow validate`, `schedule next` and `marketplace verify` CLI commands.
 
 See [marketplace](docs/marketplace.md), [scheduling](docs/scheduling.md), [workflows](docs/workflows.md), [replay dashboard](docs/replay-dashboard.md) and [migration to 1.2](docs/migration-v1.2.md).
+
+## Documentation website
+
+The OctoForge home, documentation hub and app showcase live in [`website/`](website/README.md). The site uses Eleventy and reads canonical Markdown from `docs/`. Start it with `pnpm site:dev`, build it with `pnpm site:build`, and deploy it to GitHub Pages using `.github/workflows/deploy-docs.yml`.

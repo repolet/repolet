@@ -86,11 +86,9 @@ The process should stop accepting new webhook requests, stop new queue claims, a
 
 `examples/hello-world/Dockerfile` demonstrates a monorepo-aware multi-stage build. Use a non-root runtime user, read-only filesystem where feasible, external secrets and an orchestrator-managed PostgreSQL service. Never include `.env` or PEM files in the build context.
 
-
 ## PostgreSQL integration test safety
 
 The optional `OCTOFORGE_TEST_DATABASE_URL` integration suite **drops and recreates** the `octoforge_deliveries` and `octoforge_schema_migrations` tables. Use only a disposable, isolated test database whose database name contains `test` (for example, `octoforge_test`). The suite refuses a configured database name without that marker. Never point this variable at staging or production.
-
 
 ## Distributed workers and scheduler replicas
 

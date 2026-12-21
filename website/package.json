@@ -1,0 +1,20 @@
+{
+  "name": "@octoforge/docs-site",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "OctoForge documentation, app showcase and developer guides.",
+  "scripts": {
+    "sync:docs": "node scripts/sync-docs.mjs",
+    "dev": "eleventy --serve",
+    "build": "eleventy",
+    "build:pages": "eleventy --pathprefix=${SITE_PATH_PREFIX:-/}",
+    "clean": "node scripts/clean.mjs"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

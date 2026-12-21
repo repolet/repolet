@@ -1,0 +1,23 @@
+---
+layout: layouts/base.njk
+---
+<div class="docs-shell container">
+  <aside class="docs-sidebar" aria-label="Documentation navigation">
+    <a class="sidebar-top" href="{{ '/docs/' | url }}"><span>⌘</span> Documentation home</a>
+    {% set groups = ["Foundations", "Build", "Operate", "Reference"] %}
+    {% for group in groups %}
+      <div class="sidebar-group"><span class="sidebar-heading">{{ group }}</span>
+        {% for item in collections.all %}{% if item.data.category == group and item.data.title and item.url %}
+          <a href="{{ item.url | url }}" {% if item.url == page.url %}aria-current="page"{% endif %}>{{ item.data.title }}</a>
+        {% endif %}{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="sidebar-help"><span class="help-mark">?</span><strong>Need a hand?</strong><p>Check the guides or ask the community.</p><a href="{{ '/community/' | url }}">Get help <span aria-hidden="true">↗</span></a></div>
+  </aside>
+  <article class="doc-article">
+    <div class="breadcrumbs"><a href="{{ '/' | url }}">Home</a><span>/</span><a href="{{ '/docs/' | url }}">Docs</a><span>/</span><span>{{ title }}</span></div>
+    <header class="doc-header"><span class="eyebrow">{{ category }}</span><h1>{{ title }}</h1><p>{{ description }}</p></header>
+    <div class="prose doc-prose">{{ content | safe }}</div>
+    <nav class="doc-next" aria-label="Documentation navigation"><a href="{{ '/docs/' | url }}">← All documentation</a><a href="{{ '/guides/quickstart/' | url }}">Start building →</a></nav>
+  </article>
+</div>

@@ -17,7 +17,7 @@ import { prTitlePlugin } from "@octoforge/plugin-pr-title";
 await app.register(prTitlePlugin);
 
 console.log(app.requiredWebhookEvents); // ["pull_request"]
-console.log(app.requiredPermissions);   // { checks: "write" }
+console.log(app.requiredPermissions); // { checks: "write" }
 ```
 
 The GitHub App must subscribe to the `pull_request` webhook and have the `Checks: write` permission. The plugin validates opened, edited and reopened pull requests. It uses an allow-list of Conventional Commit types and never executes a repository-supplied regular expression.

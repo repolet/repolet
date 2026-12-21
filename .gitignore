@@ -12,3 +12,7 @@ coverage/
 .idea/
 private-key*.pem
 *.pem
+
+# Generated documentation website
+website/_site/
+website/src/docs/*.md

@@ -1,6 +1,7 @@
 # OctoForge 1.2.0 release readiness
 
 ## Added in 1.2.0
+
 - Ed25519-signed marketplace registry verification and trust policy.
 - UTC cron scheduling with PostgreSQL row leases and an in-memory test store.
 - Typed workflow engine with sequential steps, predicates, timeout/retry policy and execution-store abstraction.
@@ -9,6 +10,7 @@
 - CLI validators and signed marketplace verification.
 
 ## Required gates before production approval
+
 - [ ] Generate and commit the real `pnpm-lock.yaml` using the pinned pnpm release.
 - [ ] `pnpm install --frozen-lockfile` succeeds on clean Node.js 24 and 26 runners.
 - [ ] `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm verify:packages` all pass.
@@ -22,6 +24,7 @@
 - [ ] Test a canary GitHub App end-to-end: webhook, schedule, workflow and replay.
 
 ## Known limitations
+
 - Cron is UTC-only; named time zones and DST policies are not included.
 - Marketplace verifies catalog signatures and metadata; it does not download/install/execute arbitrary archives.
 - Workflow execution is process-local by default; durable multi-instance storage must be provided by the host.
@@ -29,6 +32,7 @@
 - Queue/workflow external side effects are at-least-once; handlers need idempotency keys.
 
 ## Validation performed for this source snapshot
+
 - [x] 14 publishable package manifests and internal workspace references validated.
 - [x] 36 JSON files and 8 YAML files parsed successfully.
 - [x] Strict TypeScript source check passed with the available TypeScript 5.8 compiler and temporary declarations for external dependencies; these temporary files are not shipped.

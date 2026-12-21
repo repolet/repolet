@@ -27,12 +27,12 @@ create-octoforge-app --list
 
 ## Blueprints
 
-| Id           | Description                                                                    |
-| ------------ | ------------------------------------------------------------------------------ |
-| `bare`       | Minimal webhook receiver, durable queue and worker with a logging handler.      |
-| `hello-world`| Auto-labeling, PR title checks and a welcome comment — the full example app.    |
-| `auto-label` | Labels new issues and pull requests from rules in `.github/octoforge.yml`.      |
-| `pr-title`   | Validates pull request titles (Conventional Commits) via GitHub Check Runs.     |
+| Id            | Description                                                                  |
+| ------------- | ---------------------------------------------------------------------------- |
+| `bare`        | Minimal webhook receiver, durable queue and worker with a logging handler.   |
+| `hello-world` | Auto-labeling, PR title checks and a welcome comment — the full example app. |
+| `auto-label`  | Labels new issues and pull requests from rules in `.github/octoforge.yml`.   |
+| `pr-title`    | Validates pull request titles (Conventional Commits) via GitHub Check Runs.  |
 
 Every blueprint generates a TypeScript application with a webhook receiver, a Postgres queue (in-memory fallback for local development), a worker, graceful shutdown and a README with GitHub App setup steps.
 
