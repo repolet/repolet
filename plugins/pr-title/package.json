@@ -1,5 +1,5 @@
 {
-  "name": "@prohook/plugin-pr-title",
+  "name": "@repolet/plugin-pr-title",
   "version": "1.2.0",
   "description": "Conventional Commit pull request title validation through GitHub Check Runs",
   "license": "MIT",
@@ -23,8 +23,8 @@
     "clean": "tsc -b --clean"
   },
   "dependencies": {
-    "@prohook/core": "workspace:*",
-    "@prohook/github": "workspace:*"
+    "@repolet/core": "workspace:*",
+    "@repolet/github": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

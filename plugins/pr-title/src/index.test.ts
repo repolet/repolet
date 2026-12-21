@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { Application } from "@prohook/core";
-import { createMockOctokit } from "@prohook/testing";
-import type { InstallationOctokit } from "@prohook/github";
+import { Application } from "@repolet/core";
+import { createMockOctokit } from "@repolet/testing";
+import type { InstallationOctokit } from "@repolet/github";
 import { createPrTitlePlugin, prTitlePlugin, validatePrTitle } from "./index.js";
 
 describe("validatePrTitle", () => {
@@ -67,9 +67,9 @@ describe("PR title plugin", () => {
     expect(call).toBeDefined();
     expect(call?.args[0]).toMatchObject({
       conclusion: "success",
-      name: "ProHook / PR title",
+      name: "Repolet / PR title",
       head_sha: "abc123",
-      external_id: "prohook:pr-title:12"
+      external_id: "repolet:pr-title:12"
     });
   });
 

@@ -40,7 +40,7 @@ export interface VerifiedRegistry {
   payloadSha256: string;
 }
 
-const NAME = /^@prohook\/plugin-[a-z0-9][a-z0-9-]{0,62}$/;
+const NAME = /^@repolet\/plugin-[a-z0-9][a-z0-9-]{0,62}$/;
 const VERSION =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const EVENT = /^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)?$/;

@@ -10,7 +10,7 @@ export default [
   {
     slug: "web-console",
     title: "Web Console",
-    description: "Build apps and manage ProHook automation from the browser console.",
+    description: "Build apps and manage Repolet automation from the browser console.",
     category: "Build",
     icon: "▣",
     order: 12

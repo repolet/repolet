@@ -1,5 +1,5 @@
 {
-  "name": "@prohook/example-hello-world",
+  "name": "@repolet/example-hello-world",
   "version": "1.2.0",
   "private": true,
   "type": "module",
@@ -12,14 +12,14 @@
     "start": "node --env-file-if-exists=.env dist/index.js"
   },
   "dependencies": {
-    "@prohook/adapter-node": "workspace:*",
-    "@prohook/core": "workspace:*",
-    "@prohook/github": "workspace:*",
-    "@prohook/queue": "workspace:*",
-    "@prohook/webhooks": "workspace:*",
-    "@prohook/config": "workspace:*",
-    "@prohook/plugin-auto-label": "workspace:*",
-    "@prohook/plugin-pr-title": "workspace:*"
+    "@repolet/adapter-node": "workspace:*",
+    "@repolet/core": "workspace:*",
+    "@repolet/github": "workspace:*",
+    "@repolet/queue": "workspace:*",
+    "@repolet/webhooks": "workspace:*",
+    "@repolet/config": "workspace:*",
+    "@repolet/plugin-auto-label": "workspace:*",
+    "@repolet/plugin-pr-title": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.20.6",

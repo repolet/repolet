@@ -5,8 +5,8 @@
 A plugin is a trusted in-process module exposing a manifest and `setup()` function.
 
 ```ts
-import { definePlugin } from "@prohook/core";
-import type { InstallationOctokit } from "@prohook/github";
+import { definePlugin } from "@repolet/core";
+import type { InstallationOctokit } from "@repolet/github";
 
 export const plugin = definePlugin<InstallationOctokit>({
   manifest: {
@@ -51,4 +51,4 @@ Plugins execute with the same OS privileges, environment variables, filesystem a
 
 ## Testing
 
-Use `@prohook/testing` to create a test application, generate a webhook envelope and provide a recording Octokit mock. Also test permission declarations and malformed repository config. Add integration tests against a disposable GitHub App and staging repository before release.
+Use `@repolet/testing` to create a test application, generate a webhook envelope and provide a recording Octokit mock. Also test permission declarations and malformed repository config. Add integration tests against a disposable GitHub App and staging repository before release.

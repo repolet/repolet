@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { EventEnvelope } from "@prohook/core";
+import type { EventEnvelope } from "@repolet/core";
 import { InMemoryWorkflowExecutionStore, WorkflowEngine } from "./index.js";
 const envelope: EventEnvelope = {
   id: "delivery-1",

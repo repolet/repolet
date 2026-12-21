@@ -3,7 +3,7 @@ export default [
     slug: "auto-label",
     name: "Auto Label",
     kind: "Official plugin",
-    package: "@prohook/plugin-auto-label",
+    package: "@repolet/plugin-auto-label",
     category: "Issue & PR triage",
     summary:
       "Apply consistent labels to new issues and pull requests using clear, literal title rules.",
@@ -19,7 +19,7 @@ export default [
       "No repository-supplied regular expressions",
       "Deduplicates and validates label names"
     ],
-    install: "pnpm add @prohook/plugin-auto-label@^1.2.0",
+    install: "pnpm add @repolet/plugin-auto-label@^1.2.0",
     example: `plugins:
   auto-label:
     enabled: true
@@ -32,7 +32,7 @@ export default [
     slug: "pr-title",
     name: "PR Title Check",
     kind: "Official plugin",
-    package: "@prohook/plugin-pr-title",
+    package: "@repolet/plugin-pr-title",
     category: "Pull request quality",
     summary:
       "Validate pull request titles against a constrained Conventional Commit format and publish a GitHub Check Run.",
@@ -48,8 +48,8 @@ export default [
       "Configurable allowed commit types",
       "No repository-supplied regular expressions"
     ],
-    install: "pnpm add @prohook/plugin-pr-title@^1.2.0",
-    example: `import { prTitlePlugin } from "@prohook/plugin-pr-title";
+    install: "pnpm add @repolet/plugin-pr-title@^1.2.0",
+    example: `import { prTitlePlugin } from "@repolet/plugin-pr-title";
 
 await app.register(prTitlePlugin);`,
     docs: "/docs/plugin-authoring/"

@@ -1,4 +1,4 @@
-# @prohook/workflow
+# @repolet/workflow
 
 A typed sequential workflow engine. Workflows subscribe to normalized event names and invoke explicitly registered action adapters. Conditions are TypeScript functions, not evaluated strings; no `eval`, template execution or arbitrary expression language is provided.
 

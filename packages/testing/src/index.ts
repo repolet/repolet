@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { Application, noopLogger, type ApplicationOptions } from "@prohook/core";
-import type { EventEnvelope, EventName } from "@prohook/core";
+import { Application, noopLogger, type ApplicationOptions } from "@repolet/core";
+import type { EventEnvelope, EventName } from "@repolet/core";
 
 export interface TestAppOptions<TClient = unknown> {
   octokit?: TClient;

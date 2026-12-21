@@ -1,16 +1,16 @@
 import type { AppDraft, SavedApp } from "./types";
 
-const APPS_KEY = "prohook.console.apps.v1";
-const THEME_KEY = "prohook.console.theme.v1";
+const APPS_KEY = "repolet.console.apps.v1";
+const THEME_KEY = "repolet.console.theme.v1";
 
 const defaults: AppDraft = {
   id: "",
-  name: "ProHook Awesome Bot",
-  description: "Automate issues, pull requests, and workflows with ProHook.",
-  homepageUrl: "https://prohook.dev",
+  name: "Repolet Awesome Bot",
+  description: "Automate issues, pull requests, and workflows with Repolet.",
+  homepageUrl: "https://repolet.dev",
   webhookUrl: "https://your-domain.com/webhooks/github",
   callbackUrl: "https://your-domain.com/auth/callback",
-  publicEmail: "support@prohook.dev",
+  publicEmail: "support@repolet.dev",
   logoDataUrl: "",
   permissions: { issues: "write", pull_requests: "write", metadata: "read" },
   events: ["issues", "issue_comment", "pull_request"],
@@ -24,7 +24,7 @@ let memoryApps: SavedApp[] = [];
 
 function storageAvailable(): boolean {
   try {
-    const key = "__prohook_storage_test__";
+    const key = "__repolet_storage_test__";
     window.localStorage.setItem(key, "1");
     window.localStorage.removeItem(key);
     return true;

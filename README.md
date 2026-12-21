@@ -1,6 +1,6 @@
-# ProHook
+# Repolet
 
-**ProHook is a typed, plugin-first TypeScript framework for building GitHub Apps and reliable repository automation.**
+**Repolet is a typed, plugin-first TypeScript framework for building GitHub Apps and reliable repository automation.**
 
 It provides a small application runtime, GitHub App authentication through Octokit, signed webhook ingress, PostgreSQL-backed delivery processing, a Node.js HTTP adapter, configuration loading, a CLI, testing helpers, and first-party automation plugins.
 
@@ -50,7 +50,7 @@ cp examples/hello-world/.env.example examples/hello-world/.env
 Run the example:
 
 ```bash
-pnpm --filter @prohook/example-hello-world dev
+pnpm --filter @repolet/example-hello-world dev
 ```
 
 Expose the local server through an HTTPS tunnel, then set your GitHub App webhook URL to `https://<public-host>/webhooks/github`.
@@ -58,7 +58,7 @@ Expose the local server through an HTTPS tunnel, then set your GitHub App webhoo
 ## Create a new app
 
 ```bash
-pnpm --filter @prohook/cli build
+pnpm --filter @repolet/cli build
 node packages/cli/dist/index.js create my-github-app
 cd my-github-app
 cp .env.example .env
@@ -66,13 +66,13 @@ npm install
 npm run dev
 ```
 
-The generated app uses PostgreSQL and does not silently fall back to volatile in-memory processing. The generated package uses published `@prohook/*` versions, so create it after the framework packages are published or configure your own workspace/registry while developing locally.
+The generated app uses PostgreSQL and does not silently fall back to volatile in-memory processing. The generated package uses published `@repolet/*` versions, so create it after the framework packages are published or configure your own workspace/registry while developing locally.
 
 ## Minimal app
 
 ```ts
-import { Application, createConsoleLogger } from "@prohook/core";
-import { createInstallationClientFactory, type InstallationOctokit } from "@prohook/github";
+import { Application, createConsoleLogger } from "@repolet/core";
+import { createInstallationClientFactory, type InstallationOctokit } from "@repolet/github";
 
 const app = new Application<InstallationOctokit>({
   requiredPermissions: { issues: "write" },
@@ -103,8 +103,8 @@ Direct application handlers must declare the GitHub permissions they use with `r
 ## Plugin
 
 ```ts
-import { definePlugin } from "@prohook/core";
-import type { InstallationOctokit } from "@prohook/github";
+import { definePlugin } from "@repolet/core";
+import type { InstallationOctokit } from "@repolet/github";
 
 export const welcomePlugin = definePlugin<InstallationOctokit>({
   manifest: {
@@ -155,27 +155,27 @@ A plugin may register handlers only for events declared in its manifest. A plugi
 
 | Package                      | Purpose                                                                                         |
 | ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@prohook/core`              | App lifecycle, typed events, plugin registration, middleware, logger and errors                 |
-| `@prohook/github`            | GitHub App authentication, installation Octokit clients and permission checks                   |
-| `@prohook/webhooks`          | HMAC signature validation, payload normalization and durable queue handoff                      |
-| `@prohook/queue`             | In-memory/PostgreSQL queue, transactional migrations, worker pool and retries                   |
-| `@prohook/adapter-node`      | Native HTTP ingress, request limits, `/healthz`, `/readyz` and server lifecycle                 |
-| `@prohook/config`            | YAML parsing and versioned plugin configuration validation                                      |
-| `@prohook/testing`           | Test app, webhook fixtures and Octokit mock utilities                                           |
-| `@prohook/cli`               | Project scaffolding, local dev/start, diagnostics and manifest template                         |
-| `@prohook/plugin-auto-label` | First-party literal-match issue and pull-request label automation                               |
-| `@prohook/plugin-pr-title`   | Conventional Commit PR title validation via GitHub Check Runs                                   |
-| `@prohook/marketplace`       | Ed25519-signed registry verification, metadata validation and publisher/permission trust policy |
-| `@prohook/scheduler`         | UTC cron scheduling with in-memory or distributed PostgreSQL leases                             |
-| `@prohook/workflow`          | Typed sequential workflows, action adapters, conditions, timeouts and retry policies            |
-| `@prohook/dashboard`         | Authenticated delivery inspection and dead-letter replay interface                              |
+| `@repolet/core`              | App lifecycle, typed events, plugin registration, middleware, logger and errors                 |
+| `@repolet/github`            | GitHub App authentication, installation Octokit clients and permission checks                   |
+| `@repolet/webhooks`          | HMAC signature validation, payload normalization and durable queue handoff                      |
+| `@repolet/queue`             | In-memory/PostgreSQL queue, transactional migrations, worker pool and retries                   |
+| `@repolet/adapter-node`      | Native HTTP ingress, request limits, `/healthz`, `/readyz` and server lifecycle                 |
+| `@repolet/config`            | YAML parsing and versioned plugin configuration validation                                      |
+| `@repolet/testing`           | Test app, webhook fixtures and Octokit mock utilities                                           |
+| `@repolet/cli`               | Project scaffolding, local dev/start, diagnostics and manifest template                         |
+| `@repolet/plugin-auto-label` | First-party literal-match issue and pull-request label automation                               |
+| `@repolet/plugin-pr-title`   | Conventional Commit PR title validation via GitHub Check Runs                                   |
+| `@repolet/marketplace`       | Ed25519-signed registry verification, metadata validation and publisher/permission trust policy |
+| `@repolet/scheduler`         | UTC cron scheduling with in-memory or distributed PostgreSQL leases                             |
+| `@repolet/workflow`          | Typed sequential workflows, action adapters, conditions, timeouts and retry policies            |
+| `@repolet/dashboard`         | Authenticated delivery inspection and dead-letter replay interface                              |
 
 Each publishable package is independently versioned at `1.2.0` in this release candidate. The example app is private and is not published.
 
 ### PR title validation plugin
 
 ```ts
-import { prTitlePlugin } from "@prohook/plugin-pr-title";
+import { prTitlePlugin } from "@repolet/plugin-pr-title";
 
 await app.register(prTitlePlugin);
 console.log(app.requiredPermissions); // includes { checks: "write" }
@@ -272,8 +272,8 @@ See [marketplace](docs/marketplace.md), [scheduling](docs/scheduling.md), [workf
 
 ## Documentation website
 
-The ProHook home, documentation hub and app showcase live in [`website/`](website/README.md). The site uses Eleventy and reads canonical Markdown from `docs/`. Start it with `pnpm site:dev`, build it with `pnpm site:build`, and deploy it to GitHub Pages using `.github/workflows/deploy-docs.yml`.
+The Repolet home, documentation hub and app showcase live in [`website/`](website/README.md). The site uses Eleventy and reads canonical Markdown from `docs/`. Start it with `pnpm site:dev`, build it with `pnpm site:build`, and deploy it to GitHub Pages using `.github/workflows/deploy-docs.yml`.
 
-## ProHook Console
+## Repolet Console
 
 The web console lives in [`apps/console/`](apps/console/README.md). It includes the dashboard workspace and a five-step GitHub App builder, plus views for installations, plugins, workflows, schedules, deliveries, replays, analytics and settings. Run it with `pnpm console:dev` and build it with `pnpm console:build`. The current console is a browser-side product shell: app drafts are local to the browser, operational tables are sample data, and production authentication, API persistence and GitHub manifest credential exchange must be connected to a trusted control-plane backend.

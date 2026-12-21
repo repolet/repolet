@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { Logger } from "@prohook/core";
-import { noopLogger } from "@prohook/core";
-import type { WebhookHeaders } from "@prohook/webhooks";
-import { WebhookError } from "@prohook/webhooks";
+import type { Logger } from "@repolet/core";
+import { noopLogger } from "@repolet/core";
+import type { WebhookHeaders } from "@repolet/webhooks";
+import { WebhookError } from "@repolet/webhooks";
 
 export interface WebhookReceiver {
   receive(

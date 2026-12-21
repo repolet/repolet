@@ -8,7 +8,7 @@ export default {
     description: (data) =>
       docs.find((item) => item.slug === data.page.fileSlug)?.description ||
       data.description ||
-      "ProHook documentation.",
+      "Repolet documentation.",
     category: (data) =>
       docs.find((item) => item.slug === data.page.fileSlug)?.category || "Documentation",
     permalink: (data) =>

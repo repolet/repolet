@@ -1,10 +1,10 @@
-# @prohook/webhooks
+# @repolet/webhooks
 
 Verifies GitHub webhooks and hands normalized deliveries to a durable queue adapter.
 
 ```ts
-import { createWebhookReceiver } from "@prohook/webhooks";
-import { createPostgresQueue } from "@prohook/queue";
+import { createWebhookReceiver } from "@repolet/webhooks";
+import { createPostgresQueue } from "@repolet/queue";
 
 const queue = createPostgresQueue(process.env.DATABASE_URL!);
 await queue.migrate();

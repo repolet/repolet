@@ -1,4 +1,4 @@
-export class ProHookError extends Error {
+export class RepoletError extends Error {
   public readonly code: string;
   constructor(message: string, code: string, options: { cause?: unknown } = {}) {
     super(message, options);
@@ -7,19 +7,19 @@ export class ProHookError extends Error {
   }
 }
 
-export class ConfigurationError extends ProHookError {
+export class ConfigurationError extends RepoletError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, "CONFIGURATION_ERROR", options);
   }
 }
 
-export class PluginError extends ProHookError {
+export class PluginError extends RepoletError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, "PLUGIN_ERROR", options);
   }
 }
 
-export class RuntimeError extends ProHookError {
+export class RuntimeError extends RepoletError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, "RUNTIME_ERROR", options);
   }

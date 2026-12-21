@@ -6,7 +6,7 @@ const REQUIRED_FILES = [
   "tsconfig.json",
   ".env.example",
   ".gitignore",
-  ".github/prohook.yml",
+  ".github/repolet.yml",
   "README.md",
   "SECURITY.md",
   "src/index.ts"
@@ -45,8 +45,8 @@ describe("renderProjectFiles", () => {
         dependencies: Record<string, string>;
       };
       expect(pkg.name).toBe("my-app");
-      expect(pkg.dependencies["@prohook/core"]).toBe("^1.2.0");
-      expect(pkg.dependencies["@prohook/webhooks"]).toBe("^1.2.0");
+      expect(pkg.dependencies["@repolet/core"]).toBe("^1.2.0");
+      expect(pkg.dependencies["@repolet/webhooks"]).toBe("^1.2.0");
     }
   });
 
@@ -56,16 +56,16 @@ describe("renderProjectFiles", () => {
     ) as {
       dependencies: Record<string, string>;
     };
-    expect(bare.dependencies["@prohook/plugin-auto-label"]).toBeUndefined();
-    expect(bare.dependencies["@prohook/plugin-pr-title"]).toBeUndefined();
+    expect(bare.dependencies["@repolet/plugin-auto-label"]).toBeUndefined();
+    expect(bare.dependencies["@repolet/plugin-pr-title"]).toBeUndefined();
 
     const hello = JSON.parse(
       renderProjectFiles(getBlueprint("hello-world")!, "app")["package.json"] ?? ""
     ) as {
       dependencies: Record<string, string>;
     };
-    expect(hello.dependencies["@prohook/plugin-auto-label"]).toBeDefined();
-    expect(hello.dependencies["@prohook/plugin-pr-title"]).toBeDefined();
+    expect(hello.dependencies["@repolet/plugin-auto-label"]).toBeDefined();
+    expect(hello.dependencies["@repolet/plugin-pr-title"]).toBeDefined();
   });
 
   it("embeds plugin registrations and handlers in src/index.ts", () => {
@@ -74,8 +74,8 @@ describe("renderProjectFiles", () => {
     expect(bare).toContain('app.on("issues"');
 
     const hello = renderProjectFiles(getBlueprint("hello-world")!, "app")["src/index.ts"] ?? "";
-    expect(hello).toContain('from "@prohook/plugin-auto-label"');
-    expect(hello).toContain('from "@prohook/plugin-pr-title"');
+    expect(hello).toContain('from "@repolet/plugin-auto-label"');
+    expect(hello).toContain('from "@repolet/plugin-pr-title"');
     expect(hello).toContain("await app.register(autoLabelPlugin);");
     expect(hello).toContain("await app.register(prTitlePlugin);");
     expect(hello).toContain("issues.createComment");

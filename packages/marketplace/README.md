@@ -1,6 +1,6 @@
-# @prohook/marketplace
+# @repolet/marketplace
 
-Signed registry verification and plugin discovery for ProHook.
+Signed registry verification and plugin discovery for Repolet.
 
 ## Security model
 

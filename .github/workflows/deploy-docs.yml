@@ -42,7 +42,7 @@ jobs:
         env:
           SITE_PATH_PREFIX: ${{ endsWith(github.repository, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
           SITE_URL: ${{ vars.SITE_URL }}
-          PROHOOK_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REPOLET_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: pnpm site:build:pages
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

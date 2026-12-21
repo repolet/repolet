@@ -16,7 +16,7 @@ Read GitHub’s [GitHub Apps guide](https://docs.github.com/en/apps/creating-git
 ## 1. Create the project
 
 ```bash
-pnpm dlx @prohook/cli create my-github-app
+pnpm dlx @repolet/cli create my-github-app
 cd my-github-app
 cp .env.example .env
 ```

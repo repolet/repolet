@@ -1,4 +1,4 @@
-import type { EventEnvelope, Logger } from "@prohook/core";
+import type { EventEnvelope, Logger } from "@repolet/core";
 
 export interface QueuedDelivery {
   envelope: EventEnvelope;

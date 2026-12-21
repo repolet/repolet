@@ -1,4 +1,4 @@
-# ProHook 1.2.0 release readiness
+# Repolet 1.2.0 release readiness
 
 ## Added in 1.2.0
 

@@ -1,9 +1,9 @@
 {
-  "name": "@prohook/console",
+  "name": "@repolet/console",
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "ProHook web console for GitHub App configuration and automation operations.",
+  "description": "Repolet web console for GitHub App configuration and automation operations.",
   "engines": {
     "node": ">=24.0.0"
   },

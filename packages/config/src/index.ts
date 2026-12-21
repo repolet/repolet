@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
-import { ConfigurationError } from "@prohook/core";
+import { ConfigurationError } from "@repolet/core";
 
 export interface PluginConfig {
   enabled?: boolean;
   [key: string]: unknown;
 }
 
-export interface ProHookConfig {
+export interface RepoletConfig {
   version: 1;
   plugins: Record<string, PluginConfig>;
 }
@@ -67,7 +67,7 @@ function normalizeValue(
   throw new ConfigurationError(`${path} contains an unsupported YAML value`);
 }
 
-export function validateConfig(value: unknown): ProHookConfig {
+export function validateConfig(value: unknown): RepoletConfig {
   if (!isPlainRecord(value))
     throw new ConfigurationError("Configuration root must be a plain object");
   const unknownKeys = Object.keys(value).filter((key) => key !== "version" && key !== "plugins");
@@ -104,9 +104,9 @@ export interface LoadConfigOptions {
 }
 
 export async function loadConfig(
-  path = ".github/prohook.yml",
+  path = ".github/repolet.yml",
   options: LoadConfigOptions = {}
-): Promise<ProHookConfig> {
+): Promise<RepoletConfig> {
   const maxBytes = options.maxBytes ?? 1_000_000;
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0)
     throw new TypeError("maxBytes must be a positive integer");

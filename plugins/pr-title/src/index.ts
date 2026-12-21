@@ -3,8 +3,8 @@ import {
   RuntimeError,
   type EventContext,
   type PluginDefinition
-} from "@prohook/core";
-import type { InstallationOctokit } from "@prohook/github";
+} from "@repolet/core";
+import type { InstallationOctokit } from "@repolet/github";
 
 export interface PrTitlePluginOptions {
   /** Allowed Conventional Commit types. Defaults to feat, fix, docs, style, refactor, perf, test, build, ci, chore and revert. */
@@ -84,7 +84,7 @@ export function createPrTitlePlugin(
   const types = Object.freeze([...(options.types ?? DEFAULT_TYPES)]);
   validateAllowedTypes(types);
 
-  const checkName = options.checkName ?? "ProHook / PR title";
+  const checkName = options.checkName ?? "Repolet / PR title";
   if (typeof checkName !== "string" || checkName.trim().length === 0 || checkName.length > 100) {
     throw new TypeError("Check Run name must contain between 1 and 100 characters");
   }
@@ -116,7 +116,7 @@ export function createPrTitlePlugin(
       repo: repository.name,
       name: checkName,
       head_sha: pullRequest.head.sha,
-      external_id: `prohook:pr-title:${pullRequest.number}`,
+      external_id: `repolet:pr-title:${pullRequest.number}`,
       status: "completed",
       conclusion: result.valid ? "success" : "failure",
       completed_at: new Date().toISOString(),

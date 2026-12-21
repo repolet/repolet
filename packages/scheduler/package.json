@@ -1,7 +1,7 @@
 {
-  "name": "@prohook/scheduler",
+  "name": "@repolet/scheduler",
   "version": "1.2.0",
-  "description": "UTC cron scheduling with in-memory and PostgreSQL leases for ProHook",
+  "description": "UTC cron scheduling with in-memory and PostgreSQL leases for Repolet",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -20,8 +20,8 @@
     }
   },
   "dependencies": {
-    "@prohook/core": "workspace:*",
-    "@prohook/queue": "workspace:*",
+    "@repolet/core": "workspace:*",
+    "@repolet/queue": "workspace:*",
     "pg": "^8.23.1"
   },
   "devDependencies": {

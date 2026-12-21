@@ -1,5 +1,5 @@
 {
-  "name": "@prohook/webhooks",
+  "name": "@repolet/webhooks",
   "version": "1.2.0",
   "description": "Secure GitHub webhook verification and delivery ingestion",
   "license": "MIT",
@@ -19,7 +19,7 @@
     }
   },
   "dependencies": {
-    "@prohook/core": "workspace:*"
+    "@repolet/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

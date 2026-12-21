@@ -67,7 +67,7 @@ async function main(): Promise<void> {
 
   let name = options.name;
   if (name === undefined) {
-    if (!isInteractive()) throw new Error("Usage: create-prohook-app <name> [--blueprint <id>]");
+    if (!isInteractive()) throw new Error("Usage: create-repolet-app <name> [--blueprint <id>]");
     name = await prompt("Project name: ");
     if (name === "") throw new Error("Project name is required");
   }

@@ -1,9 +1,9 @@
-# @prohook/github
+# @repolet/github
 
 GitHub App authentication and installation-scoped Octokit clients.
 
 ```ts
-import { createInstallationClientFactory, checkInstallationPermissions } from "@prohook/github";
+import { createInstallationClientFactory, checkInstallationPermissions } from "@repolet/github";
 
 const clients = createInstallationClientFactory({
   appId: Number(process.env.GITHUB_APP_ID),

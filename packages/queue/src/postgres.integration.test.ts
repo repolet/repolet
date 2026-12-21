@@ -1,18 +1,18 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createPostgresQueue, type PostgresQueue } from "./postgres.js";
-import type { EventEnvelope } from "@prohook/core";
+import type { EventEnvelope } from "@repolet/core";
 
-const connectionString = process.env["PROHOOK_TEST_DATABASE_URL"];
+const connectionString = process.env["REPOLET_TEST_DATABASE_URL"];
 if (connectionString) {
   let databaseName = "";
   try {
     databaseName = decodeURIComponent(new URL(connectionString).pathname.slice(1));
   } catch {
-    throw new Error("PROHOOK_TEST_DATABASE_URL must be a valid PostgreSQL URL");
+    throw new Error("REPOLET_TEST_DATABASE_URL must be a valid PostgreSQL URL");
   }
   if (!/(^|[_-])test($|[_-])/i.test(databaseName)) {
     throw new Error(
-      "PROHOOK_TEST_DATABASE_URL must target a disposable database whose name contains 'test'"
+      "REPOLET_TEST_DATABASE_URL must target a disposable database whose name contains 'test'"
     );
   }
 }
@@ -36,19 +36,19 @@ integration("PostgresQueue integration (disposable database required)", () => {
 
   beforeAll(async () => {
     queue = createPostgresQueue(connectionString!);
-    await queue.pool.query("DROP TABLE IF EXISTS prohook_deliveries CASCADE");
-    await queue.pool.query("DROP TABLE IF EXISTS prohook_schema_migrations CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS repolet_deliveries CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS repolet_schema_migrations CASCADE");
     await queue.migrate();
   });
 
   beforeEach(async () => {
-    await db().pool.query("TRUNCATE TABLE prohook_deliveries");
+    await db().pool.query("TRUNCATE TABLE repolet_deliveries");
   });
 
   afterAll(async () => {
     if (!queue) return;
-    await queue.pool.query("DROP TABLE IF EXISTS prohook_deliveries CASCADE");
-    await queue.pool.query("DROP TABLE IF EXISTS prohook_schema_migrations CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS repolet_deliveries CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS repolet_schema_migrations CASCADE");
     await queue.close();
   });
 

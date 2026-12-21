@@ -3,7 +3,7 @@ import {
   extractRepositoryId,
   normalizeEventName,
   type EventEnvelope
-} from "@prohook/core";
+} from "@repolet/core";
 import { verifyWebhookSignature } from "./signature.js";
 
 export interface WebhookQueue {

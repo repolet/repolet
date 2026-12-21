@@ -1,9 +1,9 @@
-# @prohook/adapter-node
+# @repolet/adapter-node
 
 Native Node.js HTTP adapter for a webhook receiver.
 
 ```ts
-import { createNodeServer, listen, closeServer } from "@prohook/adapter-node";
+import { createNodeServer, listen, closeServer } from "@repolet/adapter-node";
 
 const server = createNodeServer({
   receiver,

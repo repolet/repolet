@@ -74,7 +74,7 @@ function createOctokit(credentials: GitHubAppCredentials, installationId?: numbe
       ...(installationId !== undefined ? { installationId } : {})
     },
     ...(credentials.baseUrl ? { baseUrl: credentials.baseUrl } : {}),
-    userAgent: credentials.userAgent ?? "ProHook/1.2.0"
+    userAgent: credentials.userAgent ?? "Repolet/1.2.0"
   });
 }
 

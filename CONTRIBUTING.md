@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for contributing to ProHook.
+Thanks for contributing to Repolet.
 
 ## Development setup
 
@@ -32,7 +32,7 @@ pnpm test
 - Prefer Node.js built-ins in core.
 - Preserve installation isolation and least-privilege assumptions.
 - Treat webhook handlers as at-least-once and document idempotency behavior.
-- Avoid adding dependencies to `@prohook/core`.
+- Avoid adding dependencies to `@repolet/core`.
 - Use named errors and actionable diagnostics.
 
 ## Commit messages

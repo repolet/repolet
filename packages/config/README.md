@@ -1,6 +1,6 @@
-# @prohook/config
+# @repolet/config
 
-Size-bounded YAML loading and structural validation for `.github/prohook.yml`.
+Size-bounded YAML loading and structural validation for `.github/repolet.yml`.
 
 ```yaml
 version: 1
@@ -13,8 +13,8 @@ plugins:
 ```
 
 ```ts
-import { loadConfig } from "@prohook/config";
-const config = await loadConfig(".github/prohook.yml");
+import { loadConfig } from "@repolet/config";
+const config = await loadConfig(".github/repolet.yml");
 ```
 
 The root must contain `version: 1` and a `plugins` mapping. Plugin entries must be objects; `enabled`, when present, must be boolean. Plugin-specific rule schemas are owned by each plugin and must be validated by that plugin. The package rejects duplicate YAML keys and applies a default 1 MB size limit.

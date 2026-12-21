@@ -1,6 +1,6 @@
-# @prohook/plugin-auto-label
+# @repolet/plugin-auto-label
 
-A first-party ProHook plugin that applies labels to newly opened issues and pull requests using literal, case-insensitive title fragments.
+A first-party Repolet plugin that applies labels to newly opened issues and pull requests using literal, case-insensitive title fragments.
 
 ```yaml
 version: 1

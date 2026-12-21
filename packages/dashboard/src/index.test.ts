@@ -28,15 +28,15 @@ describe("replay dashboard", () => {
       void handler(request, response);
     });
     try {
-      expect((await fetch(`${origin}/__prohook`)).status).toBe(200);
-      expect((await fetch(`${origin}/__prohook/api/deliveries`)).status).toBe(200);
-      const replay = await fetch(`${origin}/__prohook/api/deliveries/dead-1/replay`, {
+      expect((await fetch(`${origin}/__repolet`)).status).toBe(200);
+      expect((await fetch(`${origin}/__repolet/api/deliveries`)).status).toBe(200);
+      const replay = await fetch(`${origin}/__repolet/api/deliveries/dead-1/replay`, {
         method: "POST",
         headers: { origin }
       });
       expect(replay.status).toBe(202);
       expect(replayed).toBe(true);
-      const crossOrigin = await fetch(`${origin}/__prohook/api/deliveries/dead-2/replay`, {
+      const crossOrigin = await fetch(`${origin}/__repolet/api/deliveries/dead-2/replay`, {
         method: "POST",
         headers: { origin: "https://evil.example" }
       });
@@ -67,7 +67,7 @@ describe("replay dashboard", () => {
     if (!address || typeof address === "string") throw new Error("No test server address");
     try {
       expect(
-        (await fetch(`http://127.0.0.1:${address.port}/__prohook/api/deliveries`)).status
+        (await fetch(`http://127.0.0.1:${address.port}/__repolet/api/deliveries`)).status
       ).toBe(401);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

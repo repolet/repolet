@@ -1,9 +1,9 @@
 {
-  "name": "@prohook/docs-site",
+  "name": "@repolet/docs-site",
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "ProHook documentation, app showcase and developer guides.",
+  "description": "Repolet documentation, app showcase and developer guides.",
   "scripts": {
     "sync:docs": "node scripts/sync-docs.mjs",
     "dev": "eleventy --serve",

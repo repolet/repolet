@@ -1,9 +1,9 @@
-# @prohook/core
+# @repolet/core
 
-Typed application runtime for ProHook GitHub Apps.
+Typed application runtime for Repolet GitHub Apps.
 
 ```ts
-import { Application, definePlugin, createConsoleLogger } from "@prohook/core";
+import { Application, definePlugin, createConsoleLogger } from "@repolet/core";
 
 const app = new Application({
   requiredPermissions: { issues: "write" },

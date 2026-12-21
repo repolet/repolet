@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@prohook/core";
+import type { EventEnvelope } from "@repolet/core";
 
 export interface ScheduleDefinition {
   id: string;

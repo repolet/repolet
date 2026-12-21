@@ -4,8 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@prohook/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
-      "@prohook/testing": fileURLToPath(new URL("./packages/testing/src/index.ts", import.meta.url))
+      "@repolet/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
+      "@repolet/testing": fileURLToPath(new URL("./packages/testing/src/index.ts", import.meta.url))
     }
   },
   test: {

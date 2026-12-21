@@ -4,8 +4,8 @@ import {
   type EventContext,
   type EventName,
   type PluginDefinition
-} from "@prohook/core";
-import type { InstallationOctokit } from "@prohook/github";
+} from "@repolet/core";
+import type { InstallationOctokit } from "@repolet/github";
 
 interface LabelRule {
   pattern: string;

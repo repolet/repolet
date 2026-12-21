@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InMemoryQueue } from "@prohook/queue";
+import { InMemoryQueue } from "@repolet/queue";
 import { InMemoryScheduleStore } from "./memory.js";
 import { createScheduler } from "./scheduler.js";
 

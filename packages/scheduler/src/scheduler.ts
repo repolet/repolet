@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { EventEnvelope } from "@prohook/core";
+import type { EventEnvelope } from "@repolet/core";
 import { nextCronTime } from "./cron.js";
 import type { SchedulerOptions } from "./store.js";
 

@@ -4,17 +4,17 @@
 
 ### Web Console
 
-- Added `@prohook/console`, a responsive browser workspace with Dashboard, GitHub Apps, Installations, Plugins, Workflows, Schedules, Deliveries, Replays, Analytics and Settings views.
+- Added `@repolet/console`, a responsive browser workspace with Dashboard, GitHub Apps, Installations, Plugins, Workflows, Schedules, Deliveries, Replays, Analytics and Settings views.
 - Added a five-step GitHub App builder with live preview, HTTPS validation, permission/event selection, manifest import/export and GitHub manifest handoff.
 - Added local draft persistence and explicit integration-boundary documentation for server-side credential exchange and live control-plane APIs.
 - Excluded GitHub's automatically granted `metadata: read` permission from generated manifests and clarified that the public contact email must be set in GitHub settings after registration.
 
 ### Added
 
-- Signed Ed25519 plugin registry verification, publisher allow-lists, permission policy and integrity metadata via `@prohook/marketplace`.
-- UTC five-field cron scheduler with in-memory and PostgreSQL lease stores via `@prohook/scheduler`.
-- Typed sequential workflow engine with action adapters, conditions, step timeouts, retries and in-process execution deduplication via `@prohook/workflow`.
-- Authenticated webhook delivery inspection and dead-letter replay HTML/API via `@prohook/dashboard`.
+- Signed Ed25519 plugin registry verification, publisher allow-lists, permission policy and integrity metadata via `@repolet/marketplace`.
+- UTC five-field cron scheduler with in-memory and PostgreSQL lease stores via `@repolet/scheduler`.
+- Typed sequential workflow engine with action adapters, conditions, step timeouts, retries and in-process execution deduplication via `@repolet/workflow`.
+- Authenticated webhook delivery inspection and dead-letter replay HTML/API via `@repolet/dashboard`.
 - PostgreSQL and in-memory delivery inspection methods.
 - CLI commands to validate plugin/workflow definitions, calculate schedule occurrences and verify signed marketplace registries.
 - Cron calendar matching treats stepped day fields as restricted and calculates next occurrences from a single parsed expression.
@@ -38,6 +38,6 @@
 
 ## Documentation website (v1.2.0 home)
 
-- Added an Eleventy-powered ProHook home, documentation hub, developer guides and app showcase under `website/`.
+- Added an Eleventy-powered Repolet home, documentation hub, developer guides and app showcase under `website/`.
 - Added canonical docs synchronization from the root `docs/` directory, site search, responsive navigation and a GitHub Pages deployment workflow.
 - Added first-party app detail pages, community submission guidance and site build commands.

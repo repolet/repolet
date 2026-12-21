@@ -6,7 +6,7 @@ describe("GitHub App builder manifest", () => {
   it("creates a manifest with least-privilege selections and required metadata access", () => {
     const draft = createDefaultDraft();
     const manifest = buildManifest(draft);
-    expect(manifest.name).toBe("ProHook Awesome Bot");
+    expect(manifest.name).toBe("Repolet Awesome Bot");
     expect(manifest.hook_attributes).toEqual({ url: draft.webhookUrl, active: true });
     expect(manifest.default_permissions).toMatchObject({ issues: "write", pull_requests: "write" });
     expect(manifest.default_permissions).not.toHaveProperty("metadata");

@@ -1,7 +1,7 @@
 {
-  "name": "@prohook/testing",
+  "name": "@repolet/testing",
   "version": "1.2.0",
-  "description": "Testing helpers for ProHook plugin and event handlers",
+  "description": "Testing helpers for Repolet plugin and event handlers",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -19,7 +19,7 @@
     }
   },
   "dependencies": {
-    "@prohook/core": "workspace:*"
+    "@repolet/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

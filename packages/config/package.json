@@ -1,7 +1,7 @@
 {
-  "name": "@prohook/config",
+  "name": "@repolet/config",
   "version": "1.2.0",
-  "description": "Validated repository and application configuration for ProHook",
+  "description": "Validated repository and application configuration for Repolet",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "yaml": "^2.9.1",
-    "@prohook/core": "workspace:*"
+    "@repolet/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

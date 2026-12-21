@@ -39,7 +39,7 @@ Do not expose a local development listener directly to the internet. Use HTTPS i
 
 The example calls `PostgresQueue.migrate()` before starting the listener. In production, use a migration identity with DDL permission during deployment and a restricted runtime database role for the application where practical. Back up the database and test restore procedures.
 
-Queue migrations are shipped in `@prohook/queue/sql`. Keep them immutable after release. Add new numbered migrations rather than editing migrations that may already have been applied.
+Queue migrations are shipped in `@repolet/queue/sql`. Keep them immutable after release. Add new numbered migrations rather than editing migrations that may already have been applied.
 
 `pruneTerminalDeliveries({ completedBefore, deadBefore, limit })` deletes terminal rows in bounded batches. Schedule this method from a maintenance job. It never deletes pending or processing rows. Choose retention based on compliance, incident response and support needs.
 
@@ -51,7 +51,7 @@ Queue migrations are shipped in `@prohook/queue/sql`. Keep them immutable after 
 4. Grant permissions returned by `app.requiredPermissions` plus any required base permissions such as Metadata read. With both bundled plugins enabled, this includes `Issues: write`, `Pull requests: write` and `Checks: write`.
 5. Install the App on only the target repositories.
 
-The framework does not use the GitHub App Manifest flow to create the App automatically. `prohook manifest` writes an editable manifest template only. Review its event subscriptions and permissions against the handlers you actually enable.
+The framework does not use the GitHub App Manifest flow to create the App automatically. `repolet manifest` writes an editable manifest template only. Review its event subscriptions and permissions against the handlers you actually enable.
 
 ## Reliability and redelivery
 
@@ -88,7 +88,7 @@ The process should stop accepting new webhook requests, stop new queue claims, a
 
 ## PostgreSQL integration test safety
 
-The optional `PROHOOK_TEST_DATABASE_URL` integration suite **drops and recreates** the `prohook_deliveries` and `prohook_schema_migrations` tables. Use only a disposable, isolated test database whose database name contains `test` (for example, `prohook_test`). The suite refuses a configured database name without that marker. Never point this variable at staging or production.
+The optional `REPOLET_TEST_DATABASE_URL` integration suite **drops and recreates** the `repolet_deliveries` and `repolet_schema_migrations` tables. Use only a disposable, isolated test database whose database name contains `test` (for example, `repolet_test`). The suite refuses a configured database name without that marker. Never point this variable at staging or production.
 
 ## Distributed workers and scheduler replicas
 

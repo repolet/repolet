@@ -5,7 +5,7 @@ export default function (eleventyConfig) {
     const result = await syncDocs();
     if (result.changed > 0) {
       console.log(
-        `[prohook-site] Synced ${result.count} canonical docs (${result.changed} changed).`
+        `[repolet-site] Synced ${result.count} canonical docs (${result.changed} changed).`
       );
     }
   });

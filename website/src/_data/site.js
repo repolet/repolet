@@ -1,5 +1,5 @@
 export default {
-  name: "ProHook",
+  name: "Repolet",
   shortName: "Forge",
   description: "Build GitHub Apps and automate the work around your code.",
   tagline: "The open-source toolkit for GitHub automation.",
@@ -7,8 +7,8 @@ export default {
   pathPrefix: process.env.SITE_PATH_PREFIX || "/",
   status: "Release candidate",
   url: process.env.SITE_URL || "",
-  repoUrl: process.env.PROHOOK_REPO_URL || "",
-  npmUrl: "https://www.npmjs.com/search?q=%40prohook",
+  repoUrl: process.env.REPOLET_REPO_URL || "",
+  npmUrl: "https://www.npmjs.com/search?q=%40repolet",
   githubDocsUrl: "https://docs.github.com/en/apps",
   node: "24+",
   copyrightYear: new Date().getFullYear()

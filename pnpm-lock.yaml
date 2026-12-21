@@ -230,28 +230,28 @@ importers:
 
   examples/hello-world:
     dependencies:
-      '@prohook/adapter-node':
+      '@repolet/adapter-node':
         specifier: workspace:*
         version: link:../../packages/adapter-node
-      '@prohook/config':
+      '@repolet/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@prohook/github':
+      '@repolet/github':
         specifier: workspace:*
         version: link:../../packages/github
-      '@prohook/plugin-auto-label':
+      '@repolet/plugin-auto-label':
         specifier: workspace:*
         version: link:../../plugins/auto-label
-      '@prohook/plugin-pr-title':
+      '@repolet/plugin-pr-title':
         specifier: workspace:*
         version: link:../../plugins/pr-title
-      '@prohook/queue':
+      '@repolet/queue':
         specifier: workspace:*
         version: link:../../packages/queue
-      '@prohook/webhooks':
+      '@repolet/webhooks':
         specifier: workspace:*
         version: link:../../packages/webhooks
     devDependencies:
@@ -264,10 +264,10 @@ importers:
 
   packages/adapter-node:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
-      '@prohook/webhooks':
+      '@repolet/webhooks':
         specifier: workspace:*
         version: link:../webhooks
       '@types/node':
@@ -276,19 +276,19 @@ importers:
 
   packages/cli:
     dependencies:
-      '@prohook/marketplace':
+      '@repolet/marketplace':
         specifier: workspace:*
         version: link:../marketplace
-      '@prohook/scheduler':
+      '@repolet/scheduler':
         specifier: workspace:*
         version: link:../scheduler
-      '@prohook/workflow':
+      '@repolet/workflow':
         specifier: workspace:*
         version: link:../workflow
 
   packages/config:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
       yaml:
@@ -297,11 +297,11 @@ importers:
 
   packages/core: {}
 
-  packages/create-prohook-app: {}
+  packages/create-repolet-app: {}
 
   packages/dashboard:
     dependencies:
-      '@prohook/queue':
+      '@repolet/queue':
         specifier: workspace:*
         version: link:../queue
 
@@ -318,7 +318,7 @@ importers:
 
   packages/queue:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
       '@types/node':
@@ -333,10 +333,10 @@ importers:
 
   packages/scheduler:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
-      '@prohook/queue':
+      '@repolet/queue':
         specifier: workspace:*
         version: link:../queue
       pg:
@@ -349,37 +349,37 @@ importers:
 
   packages/testing:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
 
   packages/webhooks:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
 
   packages/workflow:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../core
 
   plugins/auto-label:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@prohook/github':
+      '@repolet/github':
         specifier: workspace:*
         version: link:../../packages/github
 
   plugins/pr-title:
     dependencies:
-      '@prohook/core':
+      '@repolet/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@prohook/github':
+      '@repolet/github':
         specifier: workspace:*
         version: link:../../packages/github
 

@@ -17,18 +17,18 @@ jobs:
     name: Verify (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     env:
-      PROHOOK_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/prohook_test
+      REPOLET_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/repolet_test
     services:
       postgres:
         image: postgres:17-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: prohook_test
+          POSTGRES_DB: repolet_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d prohook_test"
+          --health-cmd "pg_isready -U postgres -d repolet_test"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -51,4 +51,4 @@ jobs:
       - run: pnpm verify
       - run: pnpm audit --audit-level=high
       - name: Build production example container
-        run: docker build -f examples/hello-world/Dockerfile -t prohook-example:ci .
+        run: docker build -f examples/hello-world/Dockerfile -t repolet-example:ci .

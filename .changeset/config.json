@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@prohook/example-hello-world"]
+  "ignore": ["@repolet/example-hello-world"]
 }

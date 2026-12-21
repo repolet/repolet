@@ -1,12 +1,12 @@
 name: Bug report
-description: Report a reproducible defect in ProHook.
+description: Report a reproducible defect in Repolet.
 labels: [bug]
 body:
   - type: input
     id: package
     attributes:
       label: Affected package and version
-      placeholder: "@prohook/queue 1.2.0"
+      placeholder: "@repolet/queue 1.2.0"
     validations:
       required: true
   - type: textarea

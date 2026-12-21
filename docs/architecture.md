@@ -12,7 +12,7 @@
 ## Packages and dependency direction
 
 ```text
-@prohook/core
+@repolet/core
     ^       ^       ^       ^
     |       |       |       |
  github  webhooks  queue  config/testing
@@ -34,7 +34,7 @@ Unknown GitHub event names remain representable as generic events so new GitHub 
 
 ## Authentication
 
-`@prohook/github` uses Octokit's GitHub App authentication strategy. Installation-scoped clients are cached in a bounded LRU map, allowing Octokit's auth strategy to reuse/refresh installation tokens. The application receives a client only when the envelope has an installation ID. Events without an installation context (for example `ping`) have `context.octokit === undefined`.
+`@repolet/github` uses Octokit's GitHub App authentication strategy. Installation-scoped clients are cached in a bounded LRU map, allowing Octokit's auth strategy to reuse/refresh installation tokens. The application receives a client only when the envelope has an installation ID. Events without an installation context (for example `ping`) have `context.octokit === undefined`.
 
 ## Webhook pipeline
 

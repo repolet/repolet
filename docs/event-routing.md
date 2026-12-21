@@ -1,6 +1,6 @@
 # Event routing and filters (v1.1)
 
-ProHook supports both action-specific subscriptions and base-event subscriptions.
+Repolet supports both action-specific subscriptions and base-event subscriptions.
 
 ```ts
 // Handles only opened issues in selected repositories.

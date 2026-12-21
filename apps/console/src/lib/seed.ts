@@ -32,7 +32,7 @@ export const PLUGINS = [
   {
     id: "auto-label",
     name: "Auto Label",
-    package: "@prohook/plugin-auto-label",
+    package: "@repolet/plugin-auto-label",
     description: "Apply consistent labels to newly opened issues and pull requests.",
     category: "Triage",
     version: "1.2.0",
@@ -44,7 +44,7 @@ export const PLUGINS = [
   {
     id: "pr-title",
     name: "PR Title Check",
-    package: "@prohook/plugin-pr-title",
+    package: "@repolet/plugin-pr-title",
     description: "Validate Conventional Commit titles and publish GitHub Check Runs.",
     category: "Quality",
     version: "1.2.0",
@@ -56,7 +56,7 @@ export const PLUGINS = [
   {
     id: "release-notes",
     name: "Release Notes",
-    package: "@prohook/plugin-release-notes",
+    package: "@repolet/plugin-release-notes",
     description: "Draft release notes from merged pull requests and labels.",
     category: "Releases",
     version: "Community",
@@ -68,7 +68,7 @@ export const PLUGINS = [
   {
     id: "stale-cleanup",
     name: "Stale Cleanup",
-    package: "@prohook/plugin-stale-cleanup",
+    package: "@repolet/plugin-stale-cleanup",
     description: "Find inactive issues and remind maintainers with configurable policies.",
     category: "Maintenance",
     version: "Community",

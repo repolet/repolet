@@ -1,6 +1,6 @@
-# ProHook Console
+# Repolet Console
 
-A responsive web application for building GitHub Apps and managing ProHook automation. The UI follows the ProHook App Builder reference: dark workspace navigation, a light content surface, a five-step registration wizard and a live app preview.
+A responsive web application for building GitHub Apps and managing Repolet automation. The UI follows the Repolet App Builder reference: dark workspace navigation, a light content surface, a five-step registration wizard and a live app preview.
 
 ## Run locally
 
@@ -44,13 +44,13 @@ The app name and description update the live preview. The builder validates requ
 
 ## Current integration boundary
 
-This package is the frontend console. The current build saves app drafts to browser `localStorage`, and the operational screens use clearly labelled sample data. The GitHub Manifest flow opens GitHub's manifest registration page, but the frontend does not exchange the resulting temporary code or store the generated private key and webhook secret. Complete that handshake in an authenticated server-side control plane, store credentials in a secret manager, and connect the operational views to the ProHook queue, scheduler, workflow and marketplace APIs before production deployment.
+This package is the frontend console. The current build saves app drafts to browser `localStorage`, and the operational screens use clearly labelled sample data. The GitHub Manifest flow opens GitHub's manifest registration page, but the frontend does not exchange the resulting temporary code or store the generated private key and webhook secret. Complete that handshake in an authenticated server-side control plane, store credentials in a secret manager, and connect the operational views to the Repolet queue, scheduler, workflow and marketplace APIs before production deployment.
 
 Never store GitHub private keys, webhook secrets or client secrets in browser storage.
 
 ## Run as a standalone source bundle
 
-Because the console depends only on Vite and TypeScript (not on private ProHook workspace packages), you can also run it directly from this directory:
+Because the console depends only on Vite and TypeScript (not on private Repolet workspace packages), you can also run it directly from this directory:
 
 ```bash
 npm install

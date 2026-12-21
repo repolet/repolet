@@ -1,9 +1,9 @@
-# @prohook/testing
+# @repolet/testing
 
-Test helpers for ProHook application handlers and plugins.
+Test helpers for Repolet application handlers and plugins.
 
 ```ts
-import { createTestApp, mockWebhook, createMockOctokit } from "@prohook/testing";
+import { createTestApp, mockWebhook, createMockOctokit } from "@repolet/testing";
 
 const { octokit, calls } = createMockOctokit();
 const app = createTestApp({ octokit });

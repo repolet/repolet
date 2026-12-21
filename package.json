@@ -1,5 +1,5 @@
 {
-  "name": "prohook-workspace",
+  "name": "repolet-workspace",
   "version": "1.2.0",
   "private": true,
   "type": "module",
@@ -23,13 +23,13 @@
     "verify:packages": "node scripts/verify-packages.mjs",
     "verify": "pnpm clean && pnpm build && pnpm test && pnpm lint && pnpm verify:packages && pnpm site:build && pnpm console:build",
     "release:check": "pnpm verify && pnpm audit --audit-level=high",
-    "site:dev": "pnpm --filter @prohook/docs-site dev",
-    "site:build": "pnpm --filter @prohook/docs-site build",
-    "site:build:pages": "pnpm --filter @prohook/docs-site build:pages",
-    "site:clean": "pnpm --filter @prohook/docs-site clean",
-    "console:dev": "pnpm --filter @prohook/console dev",
-    "console:build": "pnpm --filter @prohook/console build",
-    "console:preview": "pnpm --filter @prohook/console preview"
+    "site:dev": "pnpm --filter @repolet/docs-site dev",
+    "site:build": "pnpm --filter @repolet/docs-site build",
+    "site:build:pages": "pnpm --filter @repolet/docs-site build:pages",
+    "site:clean": "pnpm --filter @repolet/docs-site clean",
+    "console:dev": "pnpm --filter @repolet/console dev",
+    "console:build": "pnpm --filter @repolet/console build",
+    "console:preview": "pnpm --filter @repolet/console preview"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

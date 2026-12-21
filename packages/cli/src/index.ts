@@ -4,15 +4,15 @@ import { spawn } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { validateMarketplacePlugin, verifyRegistryEnvelope } from "@prohook/marketplace";
-import { nextCronTime, parseCron } from "@prohook/scheduler";
-import { validateWorkflowDefinition } from "@prohook/workflow";
+import { validateMarketplacePlugin, verifyRegistryEnvelope } from "@repolet/marketplace";
+import { nextCronTime, parseCron } from "@repolet/scheduler";
+import { validateWorkflowDefinition } from "@repolet/workflow";
 
 const VERSION = "1.2.0";
 
 function printHelp(): void {
   process.stdout.write(
-    `\nProHook CLI v${VERSION}\n\nUsage:\n  prohook create <name>   Create a GitHub App automation project\n  prohook dev             Run the project in development mode\n  prohook start           Run the built application\n  prohook doctor          Check local prerequisites and credentials\n  prohook manifest        Write a GitHub App manifest template\n  prohook plugin validate <file>      Validate a marketplace plugin entry\n  prohook workflow validate <file>    Validate a workflow definition\n  prohook schedule next <cron> [ISO]  Calculate the next UTC schedule time\n  prohook marketplace verify <file> --public-key <pem>  Verify a signed registry\n  prohook --version       Print the CLI version\n  prohook --help          Show this help\n\n`
+    `\nRepolet CLI v${VERSION}\n\nUsage:\n  repolet create <name>   Create a GitHub App automation project\n  repolet dev             Run the project in development mode\n  repolet start           Run the built application\n  repolet doctor          Check local prerequisites and credentials\n  repolet manifest        Write a GitHub App manifest template\n  repolet plugin validate <file>      Validate a marketplace plugin entry\n  repolet workflow validate <file>    Validate a workflow definition\n  repolet schedule next <cron> [ISO]  Calculate the next UTC schedule time\n  repolet marketplace verify <file> --public-key <pem>  Verify a signed registry\n  repolet --version       Print the CLI version\n  repolet --help          Show this help\n\n`
   );
 }
 
@@ -47,11 +47,11 @@ async function createProject(name: string): Promise<void> {
             typecheck: "tsc -b --pretty"
           },
           dependencies: {
-            "@prohook/adapter-node": "^1.2.0",
-            "@prohook/core": "^1.2.0",
-            "@prohook/github": "^1.2.0",
-            "@prohook/queue": "^1.2.0",
-            "@prohook/webhooks": "^1.2.0"
+            "@repolet/adapter-node": "^1.2.0",
+            "@repolet/core": "^1.2.0",
+            "@repolet/github": "^1.2.0",
+            "@repolet/queue": "^1.2.0",
+            "@repolet/webhooks": "^1.2.0"
           },
           devDependencies: { "@types/node": "^26.6.12", tsx: "^4.20.6", typescript: "^7.1.2" }
         },
@@ -90,15 +90,15 @@ async function createProject(name: string): Promise<void> {
         2
       ) + "\n",
     ".env.example":
-      "GITHUB_APP_ID=\nGITHUB_PRIVATE_KEY_PATH=./private-key.pem\nGITHUB_WEBHOOK_SECRET=\nDATABASE_URL=postgres://postgres:postgres@localhost:5432/prohook\nHOST=127.0.0.1\nPORT=3000\nWEBHOOK_PATH=/webhooks/github\nLOG_LEVEL=info\n",
+      "GITHUB_APP_ID=\nGITHUB_PRIVATE_KEY_PATH=./private-key.pem\nGITHUB_WEBHOOK_SECRET=\nDATABASE_URL=postgres://postgres:postgres@localhost:5432/repolet\nHOST=127.0.0.1\nPORT=3000\nWEBHOOK_PATH=/webhooks/github\nLOG_LEVEL=info\n",
     ".gitignore": "node_modules/\ndist/\n.env\nprivate-key*.pem\n*.log\ncoverage/\n",
-    ".github/prohook.yml": "version: 1\nplugins: {}\n",
+    ".github/repolet.yml": "version: 1\nplugins: {}\n",
     "src/index.ts": `import { readFile } from "node:fs/promises";
-import { Application, createConsoleLogger } from "@prohook/core";
-import { createInstallationClientFactory, type InstallationOctokit } from "@prohook/github";
-import { createWebhookReceiver } from "@prohook/webhooks";
-import { createPostgresQueue, createWorker } from "@prohook/queue";
-import { closeServer, createNodeServer, listen } from "@prohook/adapter-node";
+import { Application, createConsoleLogger } from "@repolet/core";
+import { createInstallationClientFactory, type InstallationOctokit } from "@repolet/github";
+import { createWebhookReceiver } from "@repolet/webhooks";
+import { createPostgresQueue, createWorker } from "@repolet/queue";
+import { closeServer, createNodeServer, listen } from "@repolet/adapter-node";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -123,7 +123,7 @@ app.on("issues.opened", async (context) => {
     owner: repository.owner.login,
     repo: repository.name,
     issue_number: issue.number,
-    body: "Thanks for opening this issue! The ProHook app has received it."
+    body: "Thanks for opening this issue! The Repolet app has received it."
   });
 });
 
@@ -141,7 +141,7 @@ const server = createNodeServer({
 const port = Number(process.env["PORT"] ?? 3000);
 if (!Number.isSafeInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be between 1 and 65535");
 await listen(server, port, process.env["HOST"] ?? "127.0.0.1");
-logger.info("ProHook app listening", { port, webhookPath: process.env["WEBHOOK_PATH"] ?? "/webhooks/github" });
+logger.info("Repolet app listening", { port, webhookPath: process.env["WEBHOOK_PATH"] ?? "/webhooks/github" });
 
 const controller = new AbortController();
 let shuttingDown = false;
@@ -161,12 +161,12 @@ try {
 } finally {
   await (closePromise ?? closeServer(server));
   await queue.close();
-  logger.info("ProHook app stopped");
+  logger.info("Repolet app stopped");
 }
 `,
-    "README.md": `# ${name}\n\nA GitHub App built with ProHook 1.2.0.\n\n## Requirements\n\n- Node.js 24 or newer\n- PostgreSQL 14 or newer\n- A GitHub App ID, private key and webhook secret\n\n## Run locally\n\n1. Create and install a GitHub App. Subscribe to Issues and grant Issues: write plus Metadata: read.\n2. Copy .env.example to .env and set all values.\n3. Place your GitHub App private key at the configured path.\n4. Start PostgreSQL (see the ProHook repository's docker-compose.yml).\n5. Run npm install, npm run dev.\n6. Expose the local port through an HTTPS tunnel and set the App webhook URL to /webhooks/github.\n\nThis starter always uses PostgreSQL; it does not silently fall back to an in-memory queue. Webhook processing is at-least-once, so make handlers idempotent.\n`,
+    "README.md": `# ${name}\n\nA GitHub App built with Repolet 1.2.0.\n\n## Requirements\n\n- Node.js 24 or newer\n- PostgreSQL 14 or newer\n- A GitHub App ID, private key and webhook secret\n\n## Run locally\n\n1. Create and install a GitHub App. Subscribe to Issues and grant Issues: write plus Metadata: read.\n2. Copy .env.example to .env and set all values.\n3. Place your GitHub App private key at the configured path.\n4. Start PostgreSQL (see the Repolet repository's docker-compose.yml).\n5. Run npm install, npm run dev.\n6. Expose the local port through an HTTPS tunnel and set the App webhook URL to /webhooks/github.\n\nThis starter always uses PostgreSQL; it does not silently fall back to an in-memory queue. Webhook processing is at-least-once, so make handlers idempotent.\n`,
     "SECURITY.md":
-      "# Security\n\nNever commit .env files, GitHub App private keys or webhook secrets. Use HTTPS ingress, least-privilege App permissions, database backups and a secret manager in production. Plugins run in-process with the App's privileges; load trusted code only. See the ProHook security documentation.\n"
+      "# Security\n\nNever commit .env files, GitHub App private keys or webhook secrets. Use HTTPS ingress, least-privilege App permissions, database backups and a secret manager in production. Plugins run in-process with the App's privileges; load trusted code only. See the Repolet security documentation.\n"
   };
 
   try {
@@ -225,7 +225,7 @@ async function doctor(): Promise<void> {
 async function writeManifest(): Promise<void> {
   const path = resolve(process.cwd(), "github-app-manifest.json");
   const manifest = {
-    name: "ProHook Automation",
+    name: "Repolet Automation",
     url: "https://example.com",
     hook_attributes: { url: "https://example.com/webhooks/github", active: true },
     redirect_url: "https://example.com/setup/callback",
@@ -309,7 +309,7 @@ async function main(): Promise<void> {
       process.stdout.write(`${VERSION}\n`);
       return;
     case "create":
-      if (!args[0]) throw new Error("Usage: prohook create <name>");
+      if (!args[0]) throw new Error("Usage: repolet create <name>");
       await createProject(args[0]);
       return;
     case "doctor":
@@ -320,17 +320,17 @@ async function main(): Promise<void> {
       return;
     case "plugin":
       if (args[0] !== "validate" || !args[1])
-        throw new Error("Usage: prohook plugin validate <manifest.json>");
+        throw new Error("Usage: repolet plugin validate <manifest.json>");
       await validatePluginFile(args[1]);
       return;
     case "workflow":
       if (args[0] !== "validate" || !args[1])
-        throw new Error("Usage: prohook workflow validate <workflow.json>");
+        throw new Error("Usage: repolet workflow validate <workflow.json>");
       await validateWorkflowFile(args[1]);
       return;
     case "schedule": {
       if (args[0] !== "next" || !args[1])
-        throw new Error('Usage: prohook schedule next "<cron>" [after-ISO]');
+        throw new Error('Usage: repolet schedule next "<cron>" [after-ISO]');
       parseCron(args[1]);
       const after = args[2] ? new Date(args[2]) : new Date();
       if (!Number.isFinite(after.getTime())) throw new Error("Invalid reference timestamp");
@@ -340,7 +340,7 @@ async function main(): Promise<void> {
     case "marketplace": {
       if (args[0] !== "verify" || !args[1] || args[2] !== "--public-key" || !args[3])
         throw new Error(
-          "Usage: prohook marketplace verify <registry-envelope.json> --public-key <public-key.pem>"
+          "Usage: repolet marketplace verify <registry-envelope.json> --public-key <public-key.pem>"
         );
       await verifyMarketplaceFile(args[1], args[3]);
       return;
@@ -352,7 +352,7 @@ async function main(): Promise<void> {
       await import(pathToFileURL(resolve(process.cwd(), "dist/index.js")).href);
       return;
     default:
-      throw new Error(`Unknown command: ${command}. Run prohook --help.`);
+      throw new Error(`Unknown command: ${command}. Run repolet --help.`);
   }
 }
 

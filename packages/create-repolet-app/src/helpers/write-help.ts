@@ -2,12 +2,12 @@ import { BLUEPRINTS } from "../blueprints.js";
 
 export function printHelp(version: string): void {
   process.stdout.write(`
-ProHook app scaffolder v${version}
+Repolet app scaffolder v${version}
 
 Usage:
-  create-prohook-app <name> [--blueprint <id>]
-  npm create @prohook/app@latest <name>
-  pnpm create @prohook/app <name>
+  create-repolet-app <name> [--blueprint <id>]
+  npm create @repolet/app@latest <name>
+  pnpm create @repolet/app <name>
 
 Options:
   --blueprint, -b <id>   Blueprint to scaffold: ${BLUEPRINTS.map((b) => b.id).join(", ")}

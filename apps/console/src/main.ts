@@ -20,7 +20,7 @@ import { PERMISSIONS } from "./lib/catalog";
 import "./styles.css";
 
 const root = document.querySelector<HTMLDivElement>("#app");
-if (!root) throw new Error("ProHook console root element was not found.");
+if (!root) throw new Error("Repolet console root element was not found.");
 
 const routeMap: Record<string, RouteKey> = {
   dashboard: "dashboard",
@@ -64,7 +64,7 @@ function render(): void {
   if (!root) return;
   root.innerHTML = renderShell(state);
   document.documentElement.dataset.theme = getTheme();
-  document.title = `${state.route === "builder" ? "Create GitHub App" : labelForRoute(state.route)} · ProHook`;
+  document.title = `${state.route === "builder" ? "Create GitHub App" : labelForRoute(state.route)} · Repolet`;
 }
 
 function labelForRoute(route: RouteKey): string {
@@ -336,7 +336,7 @@ function exportAnalytics(): void {
   const url = URL.createObjectURL(new Blob([data], { type: "text/csv" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "prohook-analytics-demo.csv";
+  link.download = "repolet-analytics-demo.csv";
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -401,7 +401,7 @@ function handleAction(action: string, element: HTMLElement): void {
       toast("Plan management is not connected in this console build.", "info");
       break;
     case "plugin-docs":
-      window.open("https://prohook.dev/docs/plugin-authoring/", "_blank", "noopener,noreferrer");
+      window.open("https://repolet.dev/docs/plugin-authoring/", "_blank", "noopener,noreferrer");
       break;
     case "suggest-events":
       suggestEvents();
@@ -414,7 +414,7 @@ function handleAction(action: string, element: HTMLElement): void {
       break;
     case "new-workflow":
       toast(
-        "Workflow creation uses the @prohook/workflow package. Connect the control-plane API to persist workflows.",
+        "Workflow creation uses the @repolet/workflow package. Connect the control-plane API to persist workflows.",
         "info"
       );
       break;

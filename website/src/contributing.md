@@ -4,7 +4,7 @@ permalink: /contributing/index.html
 title: Contributing
 eyebrow: PROJECT
 heading: Help shape the forge.
-description: Guidelines for contributing code, docs, plugins and examples to ProHook.
+description: Guidelines for contributing code, docs, plugins and examples to Repolet.
 ---
 
 ## Ways to contribute

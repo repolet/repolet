@@ -1,7 +1,7 @@
 {
-  "name": "@prohook/create-app",
+  "name": "@repolet/create-app",
   "version": "1.2.0",
-  "description": "Scaffold a new ProHook application from a blueprint",
+  "description": "Scaffold a new Repolet application from a blueprint",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -13,7 +13,7 @@
     "README.md"
   ],
   "bin": {
-    "create-prohook-app": "./dist/index.js"
+    "create-repolet-app": "./dist/index.js"
   },
   "exports": {
     ".": {

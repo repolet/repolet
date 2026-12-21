@@ -1,17 +1,17 @@
-# @prohook/plugin-pr-title
+# @repolet/plugin-pr-title
 
 Validates pull request titles using a constrained Conventional Commit format and publishes a GitHub Check Run.
 
 ## Install
 
 ```bash
-pnpm add @prohook/plugin-pr-title@^1.2.0
+pnpm add @repolet/plugin-pr-title@^1.2.0
 ```
 
 ## Use
 
 ```ts
-import { prTitlePlugin } from "@prohook/plugin-pr-title";
+import { prTitlePlugin } from "@repolet/plugin-pr-title";
 
 // `app` is your already-configured Application<InstallationOctokit>.
 await app.register(prTitlePlugin);
