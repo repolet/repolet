@@ -38,7 +38,7 @@ jobs:
         node: [24, 26]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - uses: pnpm/action-setup@v4
