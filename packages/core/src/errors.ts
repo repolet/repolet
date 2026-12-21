@@ -1,4 +1,4 @@
-export class OctoForgeError extends Error {
+export class ProHookError extends Error {
   public readonly code: string;
   constructor(message: string, code: string, options: { cause?: unknown } = {}) {
     super(message, options);
@@ -7,19 +7,19 @@ export class OctoForgeError extends Error {
   }
 }
 
-export class ConfigurationError extends OctoForgeError {
+export class ConfigurationError extends ProHookError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, "CONFIGURATION_ERROR", options);
   }
 }
 
-export class PluginError extends OctoForgeError {
+export class PluginError extends ProHookError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, "PLUGIN_ERROR", options);
   }
 }
 
-export class RuntimeError extends OctoForgeError {
+export class RuntimeError extends ProHookError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, "RUNTIME_ERROR", options);
   }

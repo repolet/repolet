@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/github",
+  "name": "@prohook/github",
   "version": "1.2.0",
   "description": "GitHub App authentication, Octokit clients and permission utilities",
   "license": "MIT",

@@ -1,4 +1,4 @@
-# OctoForge 1.2.0 release readiness
+# ProHook 1.2.0 release readiness
 
 ## Added in 1.2.0
 

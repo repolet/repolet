@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { Application, noopLogger, type ApplicationOptions } from "@octoforge/core";
-import type { EventEnvelope, EventName } from "@octoforge/core";
+import { Application, noopLogger, type ApplicationOptions } from "@prohook/core";
+import type { EventEnvelope, EventName } from "@prohook/core";
 
 export interface TestAppOptions<TClient = unknown> {
   octokit?: TClient;

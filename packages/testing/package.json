@@ -1,7 +1,7 @@
 {
-  "name": "@octoforge/testing",
+  "name": "@prohook/testing",
   "version": "1.2.0",
-  "description": "Testing helpers for OctoForge plugin and event handlers",
+  "description": "Testing helpers for ProHook plugin and event handlers",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -19,7 +19,7 @@
     }
   },
   "dependencies": {
-    "@octoforge/core": "workspace:*"
+    "@prohook/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

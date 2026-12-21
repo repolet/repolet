@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/plugin-pr-title",
+  "name": "@prohook/plugin-pr-title",
   "version": "1.2.0",
   "description": "Conventional Commit pull request title validation through GitHub Check Runs",
   "license": "MIT",
@@ -23,8 +23,8 @@
     "clean": "tsc -b --clean"
   },
   "dependencies": {
-    "@octoforge/core": "workspace:*",
-    "@octoforge/github": "workspace:*"
+    "@prohook/core": "workspace:*",
+    "@prohook/github": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

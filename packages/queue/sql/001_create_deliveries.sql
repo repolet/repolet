@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS octoforge_deliveries (
+CREATE TABLE IF NOT EXISTS prohook_deliveries (
   delivery_id TEXT PRIMARY KEY,
   event_name TEXT NOT NULL,
   installation_id BIGINT NULL,
@@ -14,9 +14,9 @@ CREATE TABLE IF NOT EXISTS octoforge_deliveries (
   processed_at TIMESTAMPTZ NULL
 );
 
-CREATE INDEX IF NOT EXISTS octoforge_deliveries_ready_idx
-  ON octoforge_deliveries (available_at, received_at)
+CREATE INDEX IF NOT EXISTS prohook_deliveries_ready_idx
+  ON prohook_deliveries (available_at, received_at)
   WHERE status IN ('pending', 'processing');
 
-CREATE INDEX IF NOT EXISTS octoforge_deliveries_installation_idx
-  ON octoforge_deliveries (installation_id, received_at DESC);
+CREATE INDEX IF NOT EXISTS prohook_deliveries_installation_idx
+  ON prohook_deliveries (installation_id, received_at DESC);

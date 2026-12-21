@@ -26,7 +26,7 @@
       "path": "packages/cli"
     },
     {
-      "path": "packages/create-octoforge-app"
+      "path": "packages/create-prohook-app"
     },
     {
       "path": "plugins/auto-label"

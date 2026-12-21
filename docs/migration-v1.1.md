@@ -1,6 +1,6 @@
-# Migrating from OctoForge 1.0 to 1.1
+# Migrating from ProHook 1.0 to 1.1
 
-OctoForge 1.1 is a backward-compatible minor release. Existing `app.on(event, handler)` calls, plugin manifests and queue contracts do not need to change.
+ProHook 1.1 is a backward-compatible minor release. Existing `app.on(event, handler)` calls, plugin manifests and queue contracts do not need to change.
 
 ## Optional base-event subscriptions
 
@@ -33,10 +33,10 @@ Filters are conjunctive: every configured filter must match. Repository names ar
 
 ## New PR title plugin
 
-Install and register `@octoforge/plugin-pr-title` to create a Check Run for opened, edited and reopened pull requests:
+Install and register `@prohook/plugin-pr-title` to create a Check Run for opened, edited and reopened pull requests:
 
 ```ts
-import { prTitlePlugin } from "@octoforge/plugin-pr-title";
+import { prTitlePlugin } from "@prohook/plugin-pr-title";
 await app.register(prTitlePlugin);
 ```
 
@@ -51,4 +51,4 @@ console.log(app.requiredWebhookEvents);
 console.log(app.requiredPermissions);
 ```
 
-Review these against the GitHub App's configured webhook subscriptions and granted repository permissions. OctoForge reports requirements; it does not change the App configuration or installation grants automatically.
+Review these against the GitHub App's configured webhook subscriptions and granted repository permissions. ProHook reports requirements; it does not change the App configuration or installation grants automatically.

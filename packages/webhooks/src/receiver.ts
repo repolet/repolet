@@ -3,7 +3,7 @@ import {
   extractRepositoryId,
   normalizeEventName,
   type EventEnvelope
-} from "@octoforge/core";
+} from "@prohook/core";
 import { verifyWebhookSignature } from "./signature.js";
 
 export interface WebhookQueue {

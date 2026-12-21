@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/dashboard",
+  "name": "@prohook/dashboard",
   "version": "1.2.0",
   "description": "Authenticated minimal webhook delivery inspection and replay dashboard",
   "license": "MIT",
@@ -19,7 +19,7 @@
     }
   },
   "dependencies": {
-    "@octoforge/queue": "workspace:*"
+    "@prohook/queue": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

@@ -230,28 +230,28 @@ importers:
 
   examples/hello-world:
     dependencies:
-      '@octoforge/adapter-node':
+      '@prohook/adapter-node':
         specifier: workspace:*
         version: link:../../packages/adapter-node
-      '@octoforge/config':
+      '@prohook/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@octoforge/github':
+      '@prohook/github':
         specifier: workspace:*
         version: link:../../packages/github
-      '@octoforge/plugin-auto-label':
+      '@prohook/plugin-auto-label':
         specifier: workspace:*
         version: link:../../plugins/auto-label
-      '@octoforge/plugin-pr-title':
+      '@prohook/plugin-pr-title':
         specifier: workspace:*
         version: link:../../plugins/pr-title
-      '@octoforge/queue':
+      '@prohook/queue':
         specifier: workspace:*
         version: link:../../packages/queue
-      '@octoforge/webhooks':
+      '@prohook/webhooks':
         specifier: workspace:*
         version: link:../../packages/webhooks
     devDependencies:
@@ -264,10 +264,10 @@ importers:
 
   packages/adapter-node:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
-      '@octoforge/webhooks':
+      '@prohook/webhooks':
         specifier: workspace:*
         version: link:../webhooks
       '@types/node':
@@ -276,19 +276,19 @@ importers:
 
   packages/cli:
     dependencies:
-      '@octoforge/marketplace':
+      '@prohook/marketplace':
         specifier: workspace:*
         version: link:../marketplace
-      '@octoforge/scheduler':
+      '@prohook/scheduler':
         specifier: workspace:*
         version: link:../scheduler
-      '@octoforge/workflow':
+      '@prohook/workflow':
         specifier: workspace:*
         version: link:../workflow
 
   packages/config:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
       yaml:
@@ -297,11 +297,11 @@ importers:
 
   packages/core: {}
 
-  packages/create-octoforge-app: {}
+  packages/create-prohook-app: {}
 
   packages/dashboard:
     dependencies:
-      '@octoforge/queue':
+      '@prohook/queue':
         specifier: workspace:*
         version: link:../queue
 
@@ -318,7 +318,7 @@ importers:
 
   packages/queue:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
       '@types/node':
@@ -333,10 +333,10 @@ importers:
 
   packages/scheduler:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
-      '@octoforge/queue':
+      '@prohook/queue':
         specifier: workspace:*
         version: link:../queue
       pg:
@@ -349,37 +349,37 @@ importers:
 
   packages/testing:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
 
   packages/webhooks:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
 
   packages/workflow:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../core
 
   plugins/auto-label:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@octoforge/github':
+      '@prohook/github':
         specifier: workspace:*
         version: link:../../packages/github
 
   plugins/pr-title:
     dependencies:
-      '@octoforge/core':
+      '@prohook/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@octoforge/github':
+      '@prohook/github':
         specifier: workspace:*
         version: link:../../packages/github
 

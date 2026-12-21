@@ -1,7 +1,7 @@
 {
-  "name": "@octoforge/cli",
+  "name": "@prohook/cli",
   "version": "1.2.0",
-  "description": "Command-line tools for creating, running and diagnosing OctoForge applications",
+  "description": "Command-line tools for creating, running and diagnosing ProHook applications",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
     "README.md"
   ],
   "bin": {
-    "octoforge": "./dist/index.js"
+    "prohook": "./dist/index.js"
   },
   "exports": {
     ".": {
@@ -31,8 +31,8 @@
   "sideEffects": false,
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@octoforge/marketplace": "workspace:*",
-    "@octoforge/scheduler": "workspace:*",
-    "@octoforge/workflow": "workspace:*"
+    "@prohook/marketplace": "workspace:*",
+    "@prohook/scheduler": "workspace:*",
+    "@prohook/workflow": "workspace:*"
   }
 }

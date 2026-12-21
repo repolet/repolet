@@ -132,7 +132,7 @@ export function draftFromManifest(input: unknown): AppDraft {
 
 export function downloadManifest(
   manifest: AppManifest,
-  filename = "octoforge-github-app-manifest.json"
+  filename = "prohook-github-app-manifest.json"
 ): void {
   const blob = new Blob([`${JSON.stringify(manifest, null, 2)}\n`], { type: "application/json" });
   const url = URL.createObjectURL(blob);

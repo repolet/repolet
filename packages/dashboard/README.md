@@ -1,4 +1,4 @@
-# @octoforge/dashboard
+# @prohook/dashboard
 
 A dependency-free HTML and JSON interface to inspect delivery metadata and replay dead-letter deliveries.
 

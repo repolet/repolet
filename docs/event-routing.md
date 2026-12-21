@@ -1,6 +1,6 @@
 # Event routing and filters (v1.1)
 
-OctoForge supports both action-specific subscriptions and base-event subscriptions.
+ProHook supports both action-specific subscriptions and base-event subscriptions.
 
 ```ts
 // Handles only opened issues in selected repositories.

@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/webhooks",
+  "name": "@prohook/webhooks",
   "version": "1.2.0",
   "description": "Secure GitHub webhook verification and delivery ingestion",
   "license": "MIT",
@@ -19,7 +19,7 @@
     }
   },
   "dependencies": {
-    "@octoforge/core": "workspace:*"
+    "@prohook/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

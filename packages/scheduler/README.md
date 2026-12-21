@@ -1,6 +1,6 @@
-# @octoforge/scheduler
+# @prohook/scheduler
 
-UTC cron scheduler with memory and PostgreSQL lease stores. A scheduler emits normal `EventEnvelope` records into an OctoForge `DeliveryQueue`; workflow handlers therefore reuse the same retry, idempotency and worker infrastructure.
+UTC cron scheduler with memory and PostgreSQL lease stores. A scheduler emits normal `EventEnvelope` records into an ProHook `DeliveryQueue`; workflow handlers therefore reuse the same retry, idempotency and worker infrastructure.
 
 ## Cron syntax
 

@@ -18,7 +18,7 @@ for (const root of roots) {
 
 const names = new Set();
 for (const [path, pkg] of packageFiles) {
-  if (typeof pkg.name !== "string" || !pkg.name.startsWith("@octoforge/"))
+  if (typeof pkg.name !== "string" || !pkg.name.startsWith("@prohook/"))
     throw new Error(`${path}: missing scoped package name`);
   if (names.has(pkg.name)) throw new Error(`${path}: duplicate package name ${pkg.name}`);
   names.add(pkg.name);
@@ -33,7 +33,7 @@ for (const [path, pkg] of packageFiles) {
   for (const group of ["dependencies", "peerDependencies", "optionalDependencies"]) {
     for (const [dependency, range] of Object.entries(pkg[group] ?? {})) {
       if (
-        dependency.startsWith("@octoforge/") &&
+        dependency.startsWith("@prohook/") &&
         range === "workspace:*" &&
         !packageFiles.some(([, candidate]) => candidate.name === dependency)
       ) {
@@ -50,4 +50,4 @@ if (root.engines?.node !== ">=24.0.0")
   throw new Error("Root Node.js engine range must be >=24.0.0");
 if (packageFiles.length !== 15)
   throw new Error(`Expected 15 publishable packages, found ${packageFiles.length}`);
-console.log(`Verified ${packageFiles.length} publishable OctoForge packages.`);
+console.log(`Verified ${packageFiles.length} publishable ProHook packages.`);

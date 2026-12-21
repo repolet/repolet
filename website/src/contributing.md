@@ -4,7 +4,7 @@ permalink: /contributing/index.html
 title: Contributing
 eyebrow: PROJECT
 heading: Help shape the forge.
-description: Guidelines for contributing code, docs, plugins and examples to OctoForge.
+description: Guidelines for contributing code, docs, plugins and examples to ProHook.
 ---
 
 ## Ways to contribute

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWebhookReceiver } from "./receiver.js";
 import { signWebhookPayload } from "./signature.js";
-import type { EventEnvelope } from "@octoforge/core";
+import type { EventEnvelope } from "@prohook/core";
 
 describe("createWebhookReceiver", () => {
   it("verifies and enqueues a normalized delivery", async () => {

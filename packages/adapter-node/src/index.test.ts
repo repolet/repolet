@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createNodeServer, listen, closeServer } from "./index.js";
-import { createWebhookReceiver } from "@octoforge/webhooks";
-import { signWebhookPayload } from "@octoforge/webhooks";
-import type { EventEnvelope } from "@octoforge/core";
+import { createWebhookReceiver } from "@prohook/webhooks";
+import { signWebhookPayload } from "@prohook/webhooks";
+import type { EventEnvelope } from "@prohook/core";
 import type { Server } from "node:http";
 
 describe("Node HTTP adapter", () => {

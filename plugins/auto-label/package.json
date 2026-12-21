@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/plugin-auto-label",
+  "name": "@prohook/plugin-auto-label",
   "version": "1.2.0",
   "description": "Rule-based issue and pull request label automation",
   "license": "MIT",
@@ -19,8 +19,8 @@
     }
   },
   "dependencies": {
-    "@octoforge/core": "workspace:*",
-    "@octoforge/github": "workspace:*"
+    "@prohook/core": "workspace:*",
+    "@prohook/github": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

@@ -4,8 +4,8 @@ import {
   type EventContext,
   type EventName,
   type PluginDefinition
-} from "@octoforge/core";
-import type { InstallationOctokit } from "@octoforge/github";
+} from "@prohook/core";
+import type { InstallationOctokit } from "@prohook/github";
 
 interface LabelRule {
   pattern: string;

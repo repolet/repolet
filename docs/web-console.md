@@ -1,4 +1,4 @@
-# OctoForge Web Console
+# ProHook Web Console
 
 The frontend console is located in `apps/console/`. It is a Vite + TypeScript single-page application with a workspace shell and a five-step GitHub App builder.
 
@@ -29,7 +29,7 @@ Before production deployment, connect the console to an authenticated control-pl
 - complete the GitHub App Manifest code exchange server-side;
 - encrypt or store private keys, webhook secrets and client secrets in a dedicated secret manager;
 - persist app records and settings in PostgreSQL rather than browser storage;
-- load installations, plugin state, workflow runs, schedules, delivery history, replays and analytics from the existing OctoForge services;
+- load installations, plugin state, workflow runs, schedules, delivery history, replays and analytics from the existing ProHook services;
 - audit configuration changes and replay actions.
 
 Never store GitHub private keys, webhook secrets or client secrets in browser `localStorage`.

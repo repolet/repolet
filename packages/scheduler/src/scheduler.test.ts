@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InMemoryQueue } from "@octoforge/queue";
+import { InMemoryQueue } from "@prohook/queue";
 import { InMemoryScheduleStore } from "./memory.js";
 import { createScheduler } from "./scheduler.js";
 

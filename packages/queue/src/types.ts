@@ -1,4 +1,4 @@
-import type { EventEnvelope, Logger } from "@octoforge/core";
+import type { EventEnvelope, Logger } from "@prohook/core";
 
 export interface QueuedDelivery {
   envelope: EventEnvelope;

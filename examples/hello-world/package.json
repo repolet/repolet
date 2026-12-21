@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/example-hello-world",
+  "name": "@prohook/example-hello-world",
   "version": "1.2.0",
   "private": true,
   "type": "module",
@@ -12,14 +12,14 @@
     "start": "node --env-file-if-exists=.env dist/index.js"
   },
   "dependencies": {
-    "@octoforge/adapter-node": "workspace:*",
-    "@octoforge/core": "workspace:*",
-    "@octoforge/github": "workspace:*",
-    "@octoforge/queue": "workspace:*",
-    "@octoforge/webhooks": "workspace:*",
-    "@octoforge/config": "workspace:*",
-    "@octoforge/plugin-auto-label": "workspace:*",
-    "@octoforge/plugin-pr-title": "workspace:*"
+    "@prohook/adapter-node": "workspace:*",
+    "@prohook/core": "workspace:*",
+    "@prohook/github": "workspace:*",
+    "@prohook/queue": "workspace:*",
+    "@prohook/webhooks": "workspace:*",
+    "@prohook/config": "workspace:*",
+    "@prohook/plugin-auto-label": "workspace:*",
+    "@prohook/plugin-pr-title": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.20.6",

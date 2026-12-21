@@ -1,9 +1,9 @@
-# @octoforge/core
+# @prohook/core
 
-Typed application runtime for OctoForge GitHub Apps.
+Typed application runtime for ProHook GitHub Apps.
 
 ```ts
-import { Application, definePlugin, createConsoleLogger } from "@octoforge/core";
+import { Application, definePlugin, createConsoleLogger } from "@prohook/core";
 
 const app = new Application({
   requiredPermissions: { issues: "write" },

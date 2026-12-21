@@ -17,18 +17,18 @@ jobs:
     name: Verify (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     env:
-      OCTOFORGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/octoforge_test
+      PROHOOK_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/prohook_test
     services:
       postgres:
         image: postgres:17-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: octoforge_test
+          POSTGRES_DB: prohook_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d octoforge_test"
+          --health-cmd "pg_isready -U postgres -d prohook_test"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -51,4 +51,4 @@ jobs:
       - run: pnpm verify
       - run: pnpm audit --audit-level=high
       - name: Build production example container
-        run: docker build -f examples/hello-world/Dockerfile -t octoforge-example:ci .
+        run: docker build -f examples/hello-world/Dockerfile -t prohook-example:ci .

@@ -2,12 +2,12 @@ import { BLUEPRINTS } from "../blueprints.js";
 
 export function printHelp(version: string): void {
   process.stdout.write(`
-OctoForge app scaffolder v${version}
+ProHook app scaffolder v${version}
 
 Usage:
-  create-octoforge-app <name> [--blueprint <id>]
-  npm create @octoforge/app@latest <name>
-  pnpm create @octoforge/app <name>
+  create-prohook-app <name> [--blueprint <id>]
+  npm create @prohook/app@latest <name>
+  pnpm create @prohook/app <name>
 
 Options:
   --blueprint, -b <id>   Blueprint to scaffold: ${BLUEPRINTS.map((b) => b.id).join(", ")}

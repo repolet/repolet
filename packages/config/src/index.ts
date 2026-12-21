@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
-import { ConfigurationError } from "@octoforge/core";
+import { ConfigurationError } from "@prohook/core";
 
 export interface PluginConfig {
   enabled?: boolean;
   [key: string]: unknown;
 }
 
-export interface OctoForgeConfig {
+export interface ProHookConfig {
   version: 1;
   plugins: Record<string, PluginConfig>;
 }
@@ -67,7 +67,7 @@ function normalizeValue(
   throw new ConfigurationError(`${path} contains an unsupported YAML value`);
 }
 
-export function validateConfig(value: unknown): OctoForgeConfig {
+export function validateConfig(value: unknown): ProHookConfig {
   if (!isPlainRecord(value))
     throw new ConfigurationError("Configuration root must be a plain object");
   const unknownKeys = Object.keys(value).filter((key) => key !== "version" && key !== "plugins");
@@ -104,9 +104,9 @@ export interface LoadConfigOptions {
 }
 
 export async function loadConfig(
-  path = ".github/octoforge.yml",
+  path = ".github/prohook.yml",
   options: LoadConfigOptions = {}
-): Promise<OctoForgeConfig> {
+): Promise<ProHookConfig> {
   const maxBytes = options.maxBytes ?? 1_000_000;
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0)
     throw new TypeError("maxBytes must be a positive integer");

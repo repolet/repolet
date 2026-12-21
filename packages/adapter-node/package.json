@@ -1,7 +1,7 @@
 {
-  "name": "@octoforge/adapter-node",
+  "name": "@prohook/adapter-node",
   "version": "1.2.0",
-  "description": "Native Node.js HTTP adapter for OctoForge webhook applications",
+  "description": "Native Node.js HTTP adapter for ProHook webhook applications",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -19,8 +19,8 @@
     }
   },
   "dependencies": {
-    "@octoforge/core": "workspace:*",
-    "@octoforge/webhooks": "workspace:*",
+    "@prohook/core": "workspace:*",
+    "@prohook/webhooks": "workspace:*",
     "@types/node": "^26.6.12"
   },
   "scripts": {

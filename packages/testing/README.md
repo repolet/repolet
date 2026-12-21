@@ -1,9 +1,9 @@
-# @octoforge/testing
+# @prohook/testing
 
-Test helpers for OctoForge application handlers and plugins.
+Test helpers for ProHook application handlers and plugins.
 
 ```ts
-import { createTestApp, mockWebhook, createMockOctokit } from "@octoforge/testing";
+import { createTestApp, mockWebhook, createMockOctokit } from "@prohook/testing";
 
 const { octokit, calls } = createMockOctokit();
 const app = createTestApp({ octokit });

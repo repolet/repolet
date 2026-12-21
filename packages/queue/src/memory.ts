@@ -1,4 +1,4 @@
-import type { EventEnvelope } from "@octoforge/core";
+import type { EventEnvelope } from "@prohook/core";
 import type { DeliveryQueue, QueuedDelivery } from "./types.js";
 
 interface MemoryRow {

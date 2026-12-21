@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS octoforge_schedules (
+CREATE TABLE IF NOT EXISTS prohook_schedules (
   schedule_id TEXT PRIMARY KEY,
   event_name TEXT NOT NULL,
   cron_expression TEXT NOT NULL,
@@ -13,6 +13,6 @@ CREATE TABLE IF NOT EXISTS octoforge_schedules (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS octoforge_schedules_due_idx
-  ON octoforge_schedules (next_run_at, schedule_id)
+CREATE INDEX IF NOT EXISTS prohook_schedules_due_idx
+  ON prohook_schedules (next_run_at, schedule_id)
   WHERE enabled = TRUE;

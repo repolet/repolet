@@ -1,9 +1,9 @@
-# @octoforge/adapter-node
+# @prohook/adapter-node
 
 Native Node.js HTTP adapter for a webhook receiver.
 
 ```ts
-import { createNodeServer, listen, closeServer } from "@octoforge/adapter-node";
+import { createNodeServer, listen, closeServer } from "@prohook/adapter-node";
 
 const server = createNodeServer({
   receiver,

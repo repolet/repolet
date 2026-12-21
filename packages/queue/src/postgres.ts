@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Pool, type PoolConfig } from "pg";
-import type { EventEnvelope } from "@octoforge/core";
+import type { EventEnvelope } from "@prohook/core";
 import type { DeliveryQueue, QueuedDelivery } from "./types.js";
 
 const migrationFiles = [
@@ -36,12 +36,12 @@ export class PostgresQueue implements DeliveryQueue {
           options.onPoolError(error);
         } catch {
           process.emitWarning("PostgreSQL pool error handler threw", {
-            code: "OCTOFORGE_PG_ERROR_HANDLER"
+            code: "PROHOOK_PG_ERROR_HANDLER"
           });
         }
       } else {
         process.emitWarning(`PostgreSQL idle client error: ${error.name}`, {
-          code: "OCTOFORGE_PG_IDLE_CLIENT_ERROR"
+          code: "PROHOOK_PG_IDLE_CLIENT_ERROR"
         });
       }
     });
@@ -51,21 +51,21 @@ export class PostgresQueue implements DeliveryQueue {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query("SELECT pg_advisory_xact_lock(hashtext('octoforge_schema_migrations'))");
-      await client.query(`CREATE TABLE IF NOT EXISTS octoforge_schema_migrations (
+      await client.query("SELECT pg_advisory_xact_lock(hashtext('prohook_schema_migrations'))");
+      await client.query(`CREATE TABLE IF NOT EXISTS prohook_schema_migrations (
         migration_name TEXT PRIMARY KEY,
         applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
       for (const migrationName of migrationFiles) {
         const existing = await client.query(
-          "SELECT 1 FROM octoforge_schema_migrations WHERE migration_name = $1",
+          "SELECT 1 FROM prohook_schema_migrations WHERE migration_name = $1",
           [migrationName]
         );
         if (existing.rowCount) continue;
         const migrationUrl = new URL(`../sql/${migrationName}`, import.meta.url);
         const sql = await readFile(fileURLToPath(migrationUrl), "utf8");
         await client.query(sql);
-        await client.query("INSERT INTO octoforge_schema_migrations (migration_name) VALUES ($1)", [
+        await client.query("INSERT INTO prohook_schema_migrations (migration_name) VALUES ($1)", [
           migrationName
         ]);
       }
@@ -81,13 +81,13 @@ export class PostgresQueue implements DeliveryQueue {
   async enqueue(envelope: EventEnvelope): Promise<boolean> {
     validateEnvelope(envelope);
     const result = await this.pool.query(
-      `INSERT INTO octoforge_deliveries
+      `INSERT INTO prohook_deliveries
        (delivery_id, event_name, installation_id, repository_id, envelope, received_at)
        VALUES ($1, $2, $3, $4, $5::jsonb, $6::timestamptz)
        ON CONFLICT (delivery_id) DO UPDATE
        SET status = 'pending', attempts = 0, available_at = NOW(), locked_by = NULL,
            locked_until = NULL, last_error = NULL, processed_at = NULL
-       WHERE octoforge_deliveries.status = 'dead'`,
+       WHERE prohook_deliveries.status = 'dead'`,
       [
         envelope.id,
         envelope.eventName,
@@ -108,7 +108,7 @@ export class PostgresQueue implements DeliveryQueue {
     if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0 || maxAttempts > 2_147_483_647)
       throw new TypeError("maxAttempts must be a positive integer");
     await this.pool.query(
-      `UPDATE octoforge_deliveries
+      `UPDATE prohook_deliveries
        SET status = 'dead', processed_at = NOW(), locked_by = NULL, locked_until = NULL,
            last_error = COALESCE(last_error, 'Processing lease expired after the maximum attempt count')
        WHERE attempts >= $1
@@ -119,14 +119,14 @@ export class PostgresQueue implements DeliveryQueue {
     const result = await this.pool.query<{ envelope: EventEnvelope; attempts: number }>(
       `WITH candidate AS (
          SELECT delivery_id
-         FROM octoforge_deliveries
+         FROM prohook_deliveries
          WHERE (status = 'pending' AND available_at <= NOW())
             OR (status = 'processing' AND locked_until <= NOW())
          ORDER BY received_at, delivery_id
          FOR UPDATE SKIP LOCKED
          LIMIT 1
        )
-       UPDATE octoforge_deliveries AS d
+       UPDATE prohook_deliveries AS d
        SET status = 'processing', attempts = d.attempts + 1,
            locked_by = $1, locked_until = NOW() + ($2 * INTERVAL '1 millisecond')
        FROM candidate
@@ -141,7 +141,7 @@ export class PostgresQueue implements DeliveryQueue {
   async ack(deliveryId: string, workerId: string): Promise<void> {
     if (!deliveryId || !workerId) throw new TypeError("deliveryId and workerId are required");
     const result = await this.pool.query(
-      `UPDATE octoforge_deliveries
+      `UPDATE prohook_deliveries
        SET status = 'completed', processed_at = NOW(), locked_by = NULL, locked_until = NULL, last_error = NULL
        WHERE delivery_id = $1 AND status = 'processing' AND locked_by = $2 AND locked_until > NOW()`,
       [deliveryId, workerId]
@@ -157,7 +157,7 @@ export class PostgresQueue implements DeliveryQueue {
       throw new TypeError("leaseMs must be a positive integer");
     if (!deliveryId || !workerId) throw new TypeError("deliveryId and workerId are required");
     const result = await this.pool.query(
-      `UPDATE octoforge_deliveries
+      `UPDATE prohook_deliveries
        SET locked_until = NOW() + ($3 * INTERVAL '1 millisecond')
        WHERE delivery_id = $1 AND status = 'processing' AND locked_by = $2 AND locked_until > NOW()`,
       [deliveryId, workerId, leaseMs]
@@ -179,7 +179,7 @@ export class PostgresQueue implements DeliveryQueue {
     if (!Number.isSafeInteger(maxAttempts) || maxAttempts <= 0)
       throw new TypeError("maxAttempts must be a positive integer");
     const result = await this.pool.query<{ status: "pending" | "dead" }>(
-      `UPDATE octoforge_deliveries
+      `UPDATE prohook_deliveries
        SET status = CASE WHEN attempts >= $5 THEN 'dead' ELSE 'pending' END,
            processed_at = CASE WHEN attempts >= $5 THEN NOW() ELSE NULL END,
            available_at = CASE WHEN attempts >= $5 THEN NOW() ELSE NOW() + ($4 * INTERVAL '1 millisecond') END,
@@ -199,7 +199,7 @@ export class PostgresQueue implements DeliveryQueue {
   async requeueDead(deliveryId: string): Promise<boolean> {
     if (!deliveryId) throw new TypeError("deliveryId is required");
     const result = await this.pool.query(
-      `UPDATE octoforge_deliveries
+      `UPDATE prohook_deliveries
        SET status = 'pending', attempts = 0, available_at = NOW(), locked_by = NULL,
            locked_until = NULL, last_error = NULL, processed_at = NULL
        WHERE delivery_id = $1 AND status = 'dead'`,
@@ -233,7 +233,7 @@ export class PostgresQueue implements DeliveryQueue {
       processed_at: Date | null;
       last_error: string | null;
     }>(
-      `SELECT delivery_id,event_name,status,attempts,received_at,processed_at,last_error FROM octoforge_deliveries
+      `SELECT delivery_id,event_name,status,attempts,received_at,processed_at,last_error FROM prohook_deliveries
        WHERE ($1::text IS NULL OR status=$1) ORDER BY received_at DESC,delivery_id DESC LIMIT $2`,
       [options.status ?? null, options.limit]
     );
@@ -266,7 +266,7 @@ export class PostgresQueue implements DeliveryQueue {
       processed_at: Date | null;
       last_error: string | null;
     }>(
-      `SELECT delivery_id,event_name,status,attempts,received_at,processed_at,last_error FROM octoforge_deliveries WHERE delivery_id=$1`,
+      `SELECT delivery_id,event_name,status,attempts,received_at,processed_at,last_error FROM prohook_deliveries WHERE delivery_id=$1`,
       [deliveryId]
     );
     const row = result.rows[0];
@@ -287,7 +287,7 @@ export class PostgresQueue implements DeliveryQueue {
     const result = await this.pool.query<{
       status: "pending" | "processing" | "completed" | "dead";
       count: string;
-    }>(`SELECT status, COUNT(*)::text AS count FROM octoforge_deliveries GROUP BY status`);
+    }>(`SELECT status, COUNT(*)::text AS count FROM prohook_deliveries GROUP BY status`);
     const stats = { pending: 0, processing: 0, completed: 0, dead: 0 };
     for (const row of result.rows) stats[row.status] = Number(row.count);
     return stats;
@@ -313,14 +313,14 @@ export class PostgresQueue implements DeliveryQueue {
       throw new TypeError("limit must be an integer between 1 and 10000");
     const result = await this.pool.query(
       `WITH candidates AS (
-         SELECT delivery_id FROM octoforge_deliveries
+         SELECT delivery_id FROM prohook_deliveries
          WHERE (status = 'completed' AND processed_at < $1)
             OR (status = 'dead' AND processed_at < $2)
          ORDER BY received_at
          FOR UPDATE SKIP LOCKED
          LIMIT $3
        )
-       DELETE FROM octoforge_deliveries AS d
+       DELETE FROM prohook_deliveries AS d
        USING candidates
        WHERE d.delivery_id = candidates.delivery_id`,
       [options.completedBefore.toISOString(), deadBefore.toISOString(), limit]

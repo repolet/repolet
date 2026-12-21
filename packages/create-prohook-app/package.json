@@ -1,7 +1,7 @@
 {
-  "name": "@octoforge/create-app",
+  "name": "@prohook/create-app",
   "version": "1.2.0",
-  "description": "Scaffold a new OctoForge application from a blueprint",
+  "description": "Scaffold a new ProHook application from a blueprint",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -13,7 +13,7 @@
     "README.md"
   ],
   "bin": {
-    "create-octoforge-app": "./dist/index.js"
+    "create-prohook-app": "./dist/index.js"
   },
   "exports": {
     ".": {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryQueue } from "./memory.js";
 import { createWorker } from "./worker.js";
-import type { EventEnvelope } from "@octoforge/core";
+import type { EventEnvelope } from "@prohook/core";
 
 const envelope: EventEnvelope = {
   id: "worker-delivery",

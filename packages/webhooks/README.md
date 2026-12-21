@@ -1,10 +1,10 @@
-# @octoforge/webhooks
+# @prohook/webhooks
 
 Verifies GitHub webhooks and hands normalized deliveries to a durable queue adapter.
 
 ```ts
-import { createWebhookReceiver } from "@octoforge/webhooks";
-import { createPostgresQueue } from "@octoforge/queue";
+import { createWebhookReceiver } from "@prohook/webhooks";
+import { createPostgresQueue } from "@prohook/queue";
 
 const queue = createPostgresQueue(process.env.DATABASE_URL!);
 await queue.migrate();

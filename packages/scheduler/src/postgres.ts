@@ -18,12 +18,12 @@ export class PostgresScheduleStore implements ScheduleStore {
           options.onPoolError(error);
         } catch {
           process.emitWarning("Scheduler pool error handler threw", {
-            code: "OCTOFORGE_SCHEDULER_POOL_HANDLER"
+            code: "PROHOOK_SCHEDULER_POOL_HANDLER"
           });
         }
       } else {
         process.emitWarning(`PostgreSQL scheduler pool error: ${error.name}`, {
-          code: "OCTOFORGE_SCHEDULER_POOL_ERROR"
+          code: "PROHOOK_SCHEDULER_POOL_ERROR"
         });
       }
     });
@@ -46,7 +46,7 @@ export class PostgresScheduleStore implements ScheduleStore {
     if (!Number.isFinite(nextRunAt.getTime()))
       throw new TypeError("nextRunAt must be a valid date");
     await this.pool.query(
-      `INSERT INTO octoforge_schedules (schedule_id,event_name,cron_expression,payload,installation_id,repository_id,enabled,next_run_at)
+      `INSERT INTO prohook_schedules (schedule_id,event_name,cron_expression,payload,installation_id,repository_id,enabled,next_run_at)
       VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8)
       ON CONFLICT (schedule_id) DO UPDATE SET event_name=EXCLUDED.event_name,cron_expression=EXCLUDED.cron_expression,payload=EXCLUDED.payload,installation_id=EXCLUDED.installation_id,repository_id=EXCLUDED.repository_id,enabled=EXCLUDED.enabled,next_run_at=EXCLUDED.next_run_at,locked_by=NULL,locked_until=NULL,updated_at=NOW()`,
       [
@@ -62,7 +62,7 @@ export class PostgresScheduleStore implements ScheduleStore {
     );
   }
   async remove(id: string): Promise<boolean> {
-    const result = await this.pool.query("DELETE FROM octoforge_schedules WHERE schedule_id=$1", [
+    const result = await this.pool.query("DELETE FROM prohook_schedules WHERE schedule_id=$1", [
       id
     ]);
     return result.rowCount === 1;
@@ -78,7 +78,7 @@ export class PostgresScheduleStore implements ScheduleStore {
       enabled: boolean;
       next_run_at: Date;
       last_run_at: Date | null;
-    }>("SELECT * FROM octoforge_schedules ORDER BY schedule_id");
+    }>("SELECT * FROM prohook_schedules ORDER BY schedule_id");
     return result.rows.map((r) => ({
       id: r.schedule_id,
       eventName: r.event_name,
@@ -111,9 +111,9 @@ export class PostgresScheduleStore implements ScheduleStore {
       enabled: boolean;
     }>(
       `WITH candidate AS (
-      SELECT schedule_id FROM octoforge_schedules WHERE enabled=TRUE AND next_run_at<=NOW() AND (locked_until IS NULL OR locked_until<=NOW())
+      SELECT schedule_id FROM prohook_schedules WHERE enabled=TRUE AND next_run_at<=NOW() AND (locked_until IS NULL OR locked_until<=NOW())
       ORDER BY next_run_at,schedule_id FOR UPDATE SKIP LOCKED LIMIT 1
-    ) UPDATE octoforge_schedules s SET locked_by=$1,locked_until=NOW()+($2 * INTERVAL '1 millisecond') FROM candidate c
+    ) UPDATE prohook_schedules s SET locked_by=$1,locked_until=NOW()+($2 * INTERVAL '1 millisecond') FROM candidate c
       WHERE s.schedule_id=c.schedule_id RETURNING s.*`,
       [workerId, leaseMs]
     );
@@ -134,14 +134,14 @@ export class PostgresScheduleStore implements ScheduleStore {
   }
   async acknowledge(id: string, workerId: string, nextRunAt: Date): Promise<void> {
     const result = await this.pool.query(
-      "UPDATE octoforge_schedules SET last_run_at=next_run_at,next_run_at=$3,locked_by=NULL,locked_until=NULL,updated_at=NOW() WHERE schedule_id=$1 AND locked_by=$2 AND locked_until>NOW()",
+      "UPDATE prohook_schedules SET last_run_at=next_run_at,next_run_at=$3,locked_by=NULL,locked_until=NULL,updated_at=NOW() WHERE schedule_id=$1 AND locked_by=$2 AND locked_until>NOW()",
       [id, workerId, nextRunAt.toISOString()]
     );
     if (result.rowCount !== 1) throw new Error("Schedule lease is not owned or has expired");
   }
   async release(id: string, workerId: string): Promise<void> {
     await this.pool.query(
-      "UPDATE octoforge_schedules SET locked_by=NULL,locked_until=NULL WHERE schedule_id=$1 AND locked_by=$2",
+      "UPDATE prohook_schedules SET locked_by=NULL,locked_until=NULL WHERE schedule_id=$1 AND locked_by=$2",
       [id, workerId]
     );
   }

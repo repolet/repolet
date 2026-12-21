@@ -1,9 +1,9 @@
-# @octoforge/queue
+# @prohook/queue
 
 Delivery queue contracts, a volatile in-memory adapter, a PostgreSQL adapter and a retrying worker pool.
 
 ```ts
-import { createPostgresQueue, createWorker } from "@octoforge/queue";
+import { createPostgresQueue, createWorker } from "@prohook/queue";
 
 const queue = createPostgresQueue(process.env.DATABASE_URL!);
 await queue.migrate();

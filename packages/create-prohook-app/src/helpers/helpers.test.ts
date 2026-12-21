@@ -9,7 +9,7 @@ import { initializeGitRepository } from "./init-git.js";
 let workdir: string | undefined;
 
 async function tempDir(): Promise<string> {
-  workdir = await mkdtemp(join(tmpdir(), "octoforge-create-"));
+  workdir = await mkdtemp(join(tmpdir(), "prohook-create-"));
   return workdir;
 }
 
@@ -40,7 +40,7 @@ describe("scaffoldProject", () => {
     };
     expect(pkg.name).toBe("demo-app");
     await expect(stat(join(target, "src/index.ts"))).resolves.toBeTruthy();
-    await expect(stat(join(target, ".github/octoforge.yml"))).resolves.toBeTruthy();
+    await expect(stat(join(target, ".github/prohook.yml"))).resolves.toBeTruthy();
   });
 
   it("refuses to overwrite an existing directory", async () => {

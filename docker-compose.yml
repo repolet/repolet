@@ -3,18 +3,18 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: octoforge
-      POSTGRES_PASSWORD: octoforge_dev_only
-      POSTGRES_DB: octoforge
+      POSTGRES_USER: prohook
+      POSTGRES_PASSWORD: prohook_dev_only
+      POSTGRES_DB: prohook
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - octoforge-postgres:/var/lib/postgresql/data
+      - prohook-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U octoforge -d octoforge"]
+      test: ["CMD-SHELL", "pg_isready -U prohook -d prohook"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  octoforge-postgres:
+  prohook-postgres:

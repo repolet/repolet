@@ -1,5 +1,5 @@
 {
-  "name": "octoforge-workspace",
+  "name": "prohook-workspace",
   "version": "1.2.0",
   "private": true,
   "type": "module",
@@ -23,13 +23,13 @@
     "verify:packages": "node scripts/verify-packages.mjs",
     "verify": "pnpm clean && pnpm build && pnpm test && pnpm lint && pnpm verify:packages && pnpm site:build && pnpm console:build",
     "release:check": "pnpm verify && pnpm audit --audit-level=high",
-    "site:dev": "pnpm --filter @octoforge/docs-site dev",
-    "site:build": "pnpm --filter @octoforge/docs-site build",
-    "site:build:pages": "pnpm --filter @octoforge/docs-site build:pages",
-    "site:clean": "pnpm --filter @octoforge/docs-site clean",
-    "console:dev": "pnpm --filter @octoforge/console dev",
-    "console:build": "pnpm --filter @octoforge/console build",
-    "console:preview": "pnpm --filter @octoforge/console preview"
+    "site:dev": "pnpm --filter @prohook/docs-site dev",
+    "site:build": "pnpm --filter @prohook/docs-site build",
+    "site:build:pages": "pnpm --filter @prohook/docs-site build:pages",
+    "site:clean": "pnpm --filter @prohook/docs-site clean",
+    "console:dev": "pnpm --filter @prohook/console dev",
+    "console:build": "pnpm --filter @prohook/console build",
+    "console:preview": "pnpm --filter @prohook/console preview"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

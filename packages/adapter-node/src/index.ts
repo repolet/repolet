@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { Logger } from "@octoforge/core";
-import { noopLogger } from "@octoforge/core";
-import type { WebhookHeaders } from "@octoforge/webhooks";
-import { WebhookError } from "@octoforge/webhooks";
+import type { Logger } from "@prohook/core";
+import { noopLogger } from "@prohook/core";
+import type { WebhookHeaders } from "@prohook/webhooks";
+import { WebhookError } from "@prohook/webhooks";
 
 export interface WebhookReceiver {
   receive(

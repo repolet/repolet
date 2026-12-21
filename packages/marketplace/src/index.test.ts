@@ -9,10 +9,10 @@ function signedRegistry() {
     generatedAt: new Date().toISOString(),
     plugins: [
       {
-        name: "@octoforge/plugin-triage",
+        name: "@prohook/plugin-triage",
         version: "1.0.0",
         description: "Triage issues",
-        publisher: { id: "octoforge", displayName: "OctoForge" },
+        publisher: { id: "prohook", displayName: "ProHook" },
         manifestUrl: "https://registry.example/plugins/triage.json",
         packageUrl: "https://registry.example/plugins/triage.tgz",
         integrity: "sha512-" + Buffer.alloc(64, 7).toString("base64"),
@@ -36,10 +36,10 @@ describe("signed plugin registry", () => {
   it("verifies signature and validates catalog entries", () => {
     const { publicKey, envelope } = signedRegistry();
     const registry = verifyRegistryEnvelope(envelope, publicKey, {
-      allowedPublishers: ["octoforge"],
+      allowedPublishers: ["prohook"],
       allowedPermissions: { issues: "write" }
     });
-    expect(registry.payload.plugins[0]?.name).toBe("@octoforge/plugin-triage");
+    expect(registry.payload.plugins[0]?.name).toBe("@prohook/plugin-triage");
     expect(registry.payloadSha256).toHaveLength(64);
   });
   it("rejects modified payloads", () => {

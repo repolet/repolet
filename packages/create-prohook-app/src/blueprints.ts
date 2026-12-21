@@ -6,7 +6,7 @@ export interface Blueprint {
   readonly id: string;
   readonly name: string;
   readonly description: string;
-  /** Extra runtime dependencies beyond the OctoForge platform packages. */
+  /** Extra runtime dependencies beyond the ProHook platform packages. */
   readonly dependencies: Readonly<Record<string, string>>;
   /** Plugin imports, `app.register(...)` calls and direct handlers injected into `src/index.ts`. */
   readonly pluginImports: string;
@@ -17,12 +17,12 @@ export interface Blueprint {
 }
 
 const BASE_DEPENDENCIES: Record<string, string> = {
-  "@octoforge/adapter-node": "^1.2.0",
-  "@octoforge/config": "^1.2.0",
-  "@octoforge/core": "^1.2.0",
-  "@octoforge/github": "^1.2.0",
-  "@octoforge/queue": "^1.2.0",
-  "@octoforge/webhooks": "^1.2.0"
+  "@prohook/adapter-node": "^1.2.0",
+  "@prohook/config": "^1.2.0",
+  "@prohook/core": "^1.2.0",
+  "@prohook/github": "^1.2.0",
+  "@prohook/queue": "^1.2.0",
+  "@prohook/webhooks": "^1.2.0"
 };
 
 const DEV_DEPENDENCIES: Record<string, string> = {
@@ -38,7 +38,7 @@ const WELCOME_HANDLER = `app.on("issues.opened", async (context) => {
     owner: repository.owner.login,
     repo: repository.name,
     issue_number: issue.number,
-    body: "Thanks for opening this issue! The OctoForge app has received it."
+    body: "Thanks for opening this issue! The ProHook app has received it."
   });
   context.log.info("Welcome comment posted", { issueNumber: issue.number });
 });
@@ -70,11 +70,11 @@ export const BLUEPRINTS: readonly Blueprint[] = [
     description:
       "The full getting-started app: auto-labels issues and pull requests, validates PR titles and posts a welcome comment.",
     dependencies: {
-      "@octoforge/plugin-auto-label": "^1.2.0",
-      "@octoforge/plugin-pr-title": "^1.2.0"
+      "@prohook/plugin-auto-label": "^1.2.0",
+      "@prohook/plugin-pr-title": "^1.2.0"
     },
-    pluginImports: `import { autoLabelPlugin } from "@octoforge/plugin-auto-label";
-import { prTitlePlugin } from "@octoforge/plugin-pr-title";`,
+    pluginImports: `import { autoLabelPlugin } from "@prohook/plugin-auto-label";
+import { prTitlePlugin } from "@prohook/plugin-pr-title";`,
     registrations: `await app.register(autoLabelPlugin);
 await app.register(prTitlePlugin);`,
     handlers: WELCOME_HANDLER,
@@ -84,11 +84,11 @@ await app.register(prTitlePlugin);`,
     id: "auto-label",
     name: "Auto Label",
     description:
-      "Labels new issues and pull requests from configurable title rules in .github/octoforge.yml.",
+      "Labels new issues and pull requests from configurable title rules in .github/prohook.yml.",
     dependencies: {
-      "@octoforge/plugin-auto-label": "^1.2.0"
+      "@prohook/plugin-auto-label": "^1.2.0"
     },
-    pluginImports: `import { autoLabelPlugin } from "@octoforge/plugin-auto-label";`,
+    pluginImports: `import { autoLabelPlugin } from "@prohook/plugin-auto-label";`,
     registrations: "await app.register(autoLabelPlugin);",
     handlers: "",
     requiredPermissions: '{ issues: "write", pull_requests: "write" }'
@@ -99,9 +99,9 @@ await app.register(prTitlePlugin);`,
     description:
       "Validates pull request titles against Conventional Commits and reports a GitHub Check Run.",
     dependencies: {
-      "@octoforge/plugin-pr-title": "^1.2.0"
+      "@prohook/plugin-pr-title": "^1.2.0"
     },
-    pluginImports: `import { prTitlePlugin } from "@octoforge/plugin-pr-title";`,
+    pluginImports: `import { prTitlePlugin } from "@prohook/plugin-pr-title";`,
     registrations: "await app.register(prTitlePlugin);",
     handlers: "",
     requiredPermissions: '{ checks: "write" }'

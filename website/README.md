@@ -1,6 +1,6 @@
-# OctoForge documentation website
+# ProHook documentation website
 
-The public home for OctoForge documentation, guides and the official/community app showcase. Built with [Eleventy 3.1.8](https://www.11ty.dev/) and Nunjucks, inspired by the information architecture of the Probot documentation and app showcase—not a copy of its branding or source.
+The public home for ProHook documentation, guides and the official/community app showcase. Built with [Eleventy 3.1.8](https://www.11ty.dev/) and Nunjucks, inspired by the information architecture of the Probot documentation and app showcase—not a copy of its branding or source.
 
 ## Local development
 
@@ -37,7 +37,7 @@ The Markdown files in the monorepo root `docs/` directory are canonical. Before 
 
 The workflow `.github/workflows/deploy-docs.yml` builds and deploys the site from the `main` branch. In repository Settings → Pages, choose **GitHub Actions** as the source.
 
-The workflow sets a path prefix for project pages. For a custom domain, set `SITE_PATH_PREFIX` to `/` and configure `SITE_URL` to the canonical HTTPS origin. `OCTOFORGE_REPO_URL` can be set to add the canonical repository links in the navigation and community page.
+The workflow sets a path prefix for project pages. For a custom domain, set `SITE_PATH_PREFIX` to `/` and configure `SITE_URL` to the canonical HTTPS origin. `PROHOOK_REPO_URL` can be set to add the canonical repository links in the navigation and community page.
 
 ## Submit an app
 

@@ -1,18 +1,18 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createPostgresQueue, type PostgresQueue } from "./postgres.js";
-import type { EventEnvelope } from "@octoforge/core";
+import type { EventEnvelope } from "@prohook/core";
 
-const connectionString = process.env["OCTOFORGE_TEST_DATABASE_URL"];
+const connectionString = process.env["PROHOOK_TEST_DATABASE_URL"];
 if (connectionString) {
   let databaseName = "";
   try {
     databaseName = decodeURIComponent(new URL(connectionString).pathname.slice(1));
   } catch {
-    throw new Error("OCTOFORGE_TEST_DATABASE_URL must be a valid PostgreSQL URL");
+    throw new Error("PROHOOK_TEST_DATABASE_URL must be a valid PostgreSQL URL");
   }
   if (!/(^|[_-])test($|[_-])/i.test(databaseName)) {
     throw new Error(
-      "OCTOFORGE_TEST_DATABASE_URL must target a disposable database whose name contains 'test'"
+      "PROHOOK_TEST_DATABASE_URL must target a disposable database whose name contains 'test'"
     );
   }
 }
@@ -36,19 +36,19 @@ integration("PostgresQueue integration (disposable database required)", () => {
 
   beforeAll(async () => {
     queue = createPostgresQueue(connectionString!);
-    await queue.pool.query("DROP TABLE IF EXISTS octoforge_deliveries CASCADE");
-    await queue.pool.query("DROP TABLE IF EXISTS octoforge_schema_migrations CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS prohook_deliveries CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS prohook_schema_migrations CASCADE");
     await queue.migrate();
   });
 
   beforeEach(async () => {
-    await db().pool.query("TRUNCATE TABLE octoforge_deliveries");
+    await db().pool.query("TRUNCATE TABLE prohook_deliveries");
   });
 
   afterAll(async () => {
     if (!queue) return;
-    await queue.pool.query("DROP TABLE IF EXISTS octoforge_deliveries CASCADE");
-    await queue.pool.query("DROP TABLE IF EXISTS octoforge_schema_migrations CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS prohook_deliveries CASCADE");
+    await queue.pool.query("DROP TABLE IF EXISTS prohook_schema_migrations CASCADE");
     await queue.close();
   });
 

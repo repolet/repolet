@@ -1,12 +1,12 @@
 name: Bug report
-description: Report a reproducible defect in OctoForge.
+description: Report a reproducible defect in ProHook.
 labels: [bug]
 body:
   - type: input
     id: package
     attributes:
       label: Affected package and version
-      placeholder: "@octoforge/queue 1.2.0"
+      placeholder: "@prohook/queue 1.2.0"
     validations:
       required: true
   - type: textarea

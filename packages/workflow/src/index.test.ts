@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { EventEnvelope } from "@octoforge/core";
+import type { EventEnvelope } from "@prohook/core";
 import { InMemoryWorkflowExecutionStore, WorkflowEngine } from "./index.js";
 const envelope: EventEnvelope = {
   id: "delivery-1",

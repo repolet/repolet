@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { noopLogger } from "@octoforge/core";
+import { noopLogger } from "@prohook/core";
 import type { WorkerHandle, WorkerOptions } from "./types.js";
 
 function safeErrorMessage(error: unknown): string {
@@ -56,7 +56,7 @@ export function createWorker(options: WorkerOptions): WorkerHandle {
   return {
     async run(signal: AbortSignal): Promise<void> {
       const loops = Array.from({ length: concurrency }, (_, index) =>
-        runLoop(`octoforge-${index}-${randomUUID()}`, signal)
+        runLoop(`prohook-${index}-${randomUUID()}`, signal)
       );
       await Promise.all(loops);
     }

@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { Application, createConsoleLogger } from "@octoforge/core";
-import { loadConfig } from "@octoforge/config";
-import { createInstallationClientFactory, type InstallationOctokit } from "@octoforge/github";
-{{pluginImports}}import { createWebhookReceiver } from "@octoforge/webhooks";
-import { createPostgresQueue, createWorker, InMemoryQueue, type DeliveryQueue } from "@octoforge/queue";
-import { closeServer, createNodeServer, listen } from "@octoforge/adapter-node";
+import { Application, createConsoleLogger } from "@prohook/core";
+import { loadConfig } from "@prohook/config";
+import { createInstallationClientFactory, type InstallationOctokit } from "@prohook/github";
+{{pluginImports}}import { createWebhookReceiver } from "@prohook/webhooks";
+import { createPostgresQueue, createWorker, InMemoryQueue, type DeliveryQueue } from "@prohook/queue";
+import { closeServer, createNodeServer, listen } from "@prohook/adapter-node";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -30,7 +30,7 @@ if (!Number.isSafeInteger(appId) || appId <= 0) throw new Error("GITHUB_APP_ID m
 const privateKey = await readFile(required("GITHUB_PRIVATE_KEY_PATH"), "utf8");
 const webhookSecret = required("GITHUB_WEBHOOK_SECRET");
 const logger = createConsoleLogger(logLevel());
-const config = await loadConfig(process.env["OCTOFORGE_CONFIG"] ?? ".github/octoforge.yml");
+const config = await loadConfig(process.env["PROHOOK_CONFIG"] ?? ".github/prohook.yml");
 
 const installationClients = createInstallationClientFactory({
   appId,
@@ -81,7 +81,7 @@ let serverClosePromise: Promise<void> | undefined;
 
 try {
   await listen(server, port, host);
-  logger.info("OctoForge GitHub App is listening", {
+  logger.info("ProHook GitHub App is listening", {
     host,
     port,
     webhookPath,
@@ -116,5 +116,5 @@ try {
   await (serverClosePromise ?? closeServer(server));
   await closeQueue();
   installationClients.clear();
-  logger.info("OctoForge shutdown complete");
+  logger.info("ProHook shutdown complete");
 }

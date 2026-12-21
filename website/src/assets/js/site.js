@@ -35,7 +35,7 @@
     if (!query.trim()) {
       const hint = document.createElement("p");
       hint.className = "search-hint";
-      hint.textContent = "Start typing to search the OctoForge handbook.";
+      hint.textContent = "Start typing to search the ProHook handbook.";
       results.append(hint);
       return;
     }
@@ -53,7 +53,7 @@
       link.dataset.resultIndex = String(index);
       const meta = document.createElement("span");
       meta.className = "search-result-type";
-      meta.textContent = `${item.type} · ${item.category || "OctoForge"}`;
+      meta.textContent = `${item.type} · ${item.category || "ProHook"}`;
       const title = document.createElement("strong");
       title.textContent = item.title;
       const description = document.createElement("span");

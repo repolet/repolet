@@ -1,17 +1,17 @@
 import { readFile } from "node:fs/promises";
-import { Application, createConsoleLogger } from "@octoforge/core";
-import { loadConfig } from "@octoforge/config";
-import { createInstallationClientFactory, type InstallationOctokit } from "@octoforge/github";
-import { autoLabelPlugin } from "@octoforge/plugin-auto-label";
-import { prTitlePlugin } from "@octoforge/plugin-pr-title";
-import { createWebhookReceiver } from "@octoforge/webhooks";
+import { Application, createConsoleLogger } from "@prohook/core";
+import { loadConfig } from "@prohook/config";
+import { createInstallationClientFactory, type InstallationOctokit } from "@prohook/github";
+import { autoLabelPlugin } from "@prohook/plugin-auto-label";
+import { prTitlePlugin } from "@prohook/plugin-pr-title";
+import { createWebhookReceiver } from "@prohook/webhooks";
 import {
   createPostgresQueue,
   createWorker,
   InMemoryQueue,
   type DeliveryQueue
-} from "@octoforge/queue";
-import { closeServer, createNodeServer, listen } from "@octoforge/adapter-node";
+} from "@prohook/queue";
+import { closeServer, createNodeServer, listen } from "@prohook/adapter-node";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -39,7 +39,7 @@ if (!Number.isSafeInteger(appId) || appId <= 0)
 const privateKey = await readFile(required("GITHUB_PRIVATE_KEY_PATH"), "utf8");
 const webhookSecret = required("GITHUB_WEBHOOK_SECRET");
 const logger = createConsoleLogger(logLevel());
-const config = await loadConfig(process.env["OCTOFORGE_CONFIG"] ?? ".github/octoforge.yml");
+const config = await loadConfig(process.env["PROHOOK_CONFIG"] ?? ".github/prohook.yml");
 
 const installationClients = createInstallationClientFactory({
   appId,
@@ -65,7 +65,7 @@ app.on("issues.opened", async (context) => {
     owner: repository.owner.login,
     repo: repository.name,
     issue_number: issue.number,
-    body: "Thanks for opening this issue! The OctoForge app has received it."
+    body: "Thanks for opening this issue! The ProHook app has received it."
   });
   context.log.info("Welcome comment posted", { issueNumber: issue.number });
 });
@@ -118,7 +118,7 @@ let serverClosePromise: Promise<void> | undefined;
 
 try {
   await listen(server, port, host);
-  logger.info("OctoForge GitHub App is listening", {
+  logger.info("ProHook GitHub App is listening", {
     host,
     port,
     webhookPath,
@@ -153,5 +153,5 @@ try {
   await (serverClosePromise ?? closeServer(server));
   await closeQueue();
   installationClients.clear();
-  logger.info("OctoForge shutdown complete");
+  logger.info("ProHook shutdown complete");
 }

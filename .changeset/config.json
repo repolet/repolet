@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@octoforge/example-hello-world"]
+  "ignore": ["@prohook/example-hello-world"]
 }

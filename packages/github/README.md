@@ -1,9 +1,9 @@
-# @octoforge/github
+# @prohook/github
 
 GitHub App authentication and installation-scoped Octokit clients.
 
 ```ts
-import { createInstallationClientFactory, checkInstallationPermissions } from "@octoforge/github";
+import { createInstallationClientFactory, checkInstallationPermissions } from "@prohook/github";
 
 const clients = createInstallationClientFactory({
   appId: Number(process.env.GITHUB_APP_ID),

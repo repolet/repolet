@@ -1,6 +1,6 @@
-# @octoforge/marketplace
+# @prohook/marketplace
 
-Signed registry verification and plugin discovery for OctoForge.
+Signed registry verification and plugin discovery for ProHook.
 
 ## Security model
 

@@ -1,7 +1,7 @@
 {
-  "name": "@octoforge/config",
+  "name": "@prohook/config",
   "version": "1.2.0",
-  "description": "Validated repository and application configuration for OctoForge",
+  "description": "Validated repository and application configuration for ProHook",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "yaml": "^2.9.1",
-    "@octoforge/core": "workspace:*"
+    "@prohook/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b",

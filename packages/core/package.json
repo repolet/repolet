@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/core",
+  "name": "@prohook/core",
   "version": "1.2.0",
   "description": "Dependency-light typed runtime for GitHub App automations",
   "license": "MIT",

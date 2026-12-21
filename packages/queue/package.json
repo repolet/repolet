@@ -1,5 +1,5 @@
 {
-  "name": "@octoforge/queue",
+  "name": "@prohook/queue",
   "version": "1.2.0",
   "description": "In-memory and PostgreSQL-backed webhook delivery queues and workers",
   "license": "MIT",
@@ -20,7 +20,7 @@
     }
   },
   "dependencies": {
-    "@octoforge/core": "workspace:*",
+    "@prohook/core": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1"
