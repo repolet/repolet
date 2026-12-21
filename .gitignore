@@ -16,3 +16,6 @@ private-key*.pem
 # Generated documentation website
 website/_site/
 website/src/docs/*.md
+
+# Console application build output
+apps/console/dist/

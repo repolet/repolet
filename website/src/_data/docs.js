@@ -8,6 +8,14 @@ export default [
     order: 1
   },
   {
+    slug: "web-console",
+    title: "Web Console",
+    description: "Build apps and manage OctoForge automation from the browser console.",
+    category: "Build",
+    icon: "▣",
+    order: 12
+  },
+  {
     slug: "event-routing",
     title: "Event routing",
     description: "Subscriptions, actions, filters and middleware execution.",

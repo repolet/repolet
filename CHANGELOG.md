@@ -2,6 +2,13 @@
 
 ## 1.2.0 - 2026-12-21
 
+### Web Console
+
+- Added `@octoforge/console`, a responsive browser workspace with Dashboard, GitHub Apps, Installations, Plugins, Workflows, Schedules, Deliveries, Replays, Analytics and Settings views.
+- Added a five-step GitHub App builder with live preview, HTTPS validation, permission/event selection, manifest import/export and GitHub manifest handoff.
+- Added local draft persistence and explicit integration-boundary documentation for server-side credential exchange and live control-plane APIs.
+- Excluded GitHub's automatically granted `metadata: read` permission from generated manifests and clarified that the public contact email must be set in GitHub settings after registration.
+
 ### Added
 
 - Signed Ed25519 plugin registry verification, publisher allow-lists, permission policy and integrity metadata via `@octoforge/marketplace`.

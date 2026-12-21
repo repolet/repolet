@@ -273,3 +273,7 @@ See [marketplace](docs/marketplace.md), [scheduling](docs/scheduling.md), [workf
 ## Documentation website
 
 The OctoForge home, documentation hub and app showcase live in [`website/`](website/README.md). The site uses Eleventy and reads canonical Markdown from `docs/`. Start it with `pnpm site:dev`, build it with `pnpm site:build`, and deploy it to GitHub Pages using `.github/workflows/deploy-docs.yml`.
+
+## OctoForge Console
+
+The web console lives in [`apps/console/`](apps/console/README.md). It includes the dashboard workspace and a five-step GitHub App builder, plus views for installations, plugins, workflows, schedules, deliveries, replays, analytics and settings. Run it with `pnpm console:dev` and build it with `pnpm console:build`. The current console is a browser-side product shell: app drafts are local to the browser, operational tables are sample data, and production authentication, API persistence and GitHub manifest credential exchange must be connected to a trusted control-plane backend.

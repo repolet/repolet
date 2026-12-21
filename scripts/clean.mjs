@@ -1,7 +1,7 @@
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
-const roots = ["packages", "plugins", "examples"];
+const roots = ["packages", "plugins", "examples", "apps"];
 
 async function removeDist(directory) {
   let entries;

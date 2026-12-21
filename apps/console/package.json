@@ -1,0 +1,20 @@
+{
+  "name": "@octoforge/console",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "OctoForge web console for GitHub App configuration and automation operations.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

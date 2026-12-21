@@ -41,3 +41,18 @@
 - [x] ZIP/TAR archive integrity verified.
 
 The construction environment runs Node.js 22.16.0 and cannot reach the npm registry. Therefore this evidence is not a substitute for running the package-manager build, Vitest, ESLint, PostgreSQL integration suite, Docker build and Node.js 24/26 CI matrix after installing the pinned dependencies.
+
+## Console source checks completed
+
+- [x] Strict TypeScript type check passed using TypeScript 5.8.3 with temporary Vite/CSS/Vitest ambient declarations.
+- [x] Manifest runtime smoke checks passed for default manifest generation, import/export round-trip, HTTPS validation, app-name length and permission/event guards.
+- [x] `scripts/verify-packages.mjs` passed; the console remains a private app and does not change the public package count.
+
+## Console production gates
+
+- [ ] Build the Vite console on the Node.js 24/26 CI matrix.
+- [ ] Replace browser-local app draft persistence with an authenticated, tenant-aware API.
+- [ ] Implement the GitHub App Manifest callback/code exchange on the server and protect the state parameter.
+- [ ] Store generated private keys, webhook secrets and client secrets only in a secret manager.
+- [ ] Connect installations, plugins, workflows, schedules, delivery/replay and analytics views to live APIs; remove sample data.
+- [ ] Add browser E2E coverage for the builder, import/export, responsive navigation, and role-based access controls.

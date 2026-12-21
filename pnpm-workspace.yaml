@@ -3,5 +3,6 @@ packages:
   - "plugins/*"
   - "examples/*"
   - "website"
+  - "apps/*"
 allowBuilds:
   esbuild: true

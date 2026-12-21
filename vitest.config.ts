@@ -11,7 +11,11 @@ export default defineConfig({
     }
   },
   test: {
-    include: ["packages/**/src/**/*.test.ts", "plugins/**/src/**/*.test.ts"],
+    include: [
+      "packages/**/src/**/*.test.ts",
+      "plugins/**/src/**/*.test.ts",
+      "apps/**/src/**/*.test.ts"
+    ],
     environment: "node",
     coverage: { reporter: ["text", "lcov"] },
     testTimeout: 10_000
